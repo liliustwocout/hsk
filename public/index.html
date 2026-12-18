@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>stralightvn – Bài giảng HSK 1–6 &amp; Luyện thi Tiếng Trung HSK 3.0</title>
+<meta name="description" content="Học tiếng Trung chuẩn 3.0 tại stralightvn: học thử miễn phí 1 bài giảng đầu tiên mỗi khóa HSK 1–6, Flashcard phát âm, luyện viết chữ Hán, Shadowing, Dictation và đề thi thử HSK.">
+<meta name="keywords" content="bài giảng HSK 1, học tiếng Trung HSK 1, video bài giảng HSK 1, luyện thi HSK 3.0, học tiếng Trung online, stralightvn">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="stralightvn – Bài giảng HSK 1–6 &amp; Luyện thi HSK 3.0">
+<meta property="og:description" content="Học thử miễn phí 1 bài giảng mỗi khóa HSK 1–6, luyện Flashcard, nghe chép Dictation, Shadowing YouTube và thi thử chuẩn HSK 3.0.">
+<meta property="og:locale" content="vi_VN">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "name": "Bài giảng HSK 1–6 & Luyện thi tiếng Trung HSK 3.0",
+  "description": "Chuỗi bài giảng tiếng Trung từ HSK 1 đến HSK 6 chuẩn mới 3.0: phát âm Pinyin, thanh điệu, từ vựng, ngữ pháp, luyện nghe nói và đề thi thử.",
+  "provider": {
+    "@type": "EducationalOrganization",
+    "name": "stralightvn"
+  },
+  "inLanguage": "vi",
+  "hasCourseInstance": [
+    { "@type": "CourseInstance", "name": "Bài giảng HSK 1 – Sơ cấp 1 (Pinyin, Thanh điệu, 300 từ)", "courseMode": "online" },
+    { "@type": "CourseInstance", "name": "Bài giảng HSK 2 – Sơ cấp 2 (Giao tiếp đời thường)", "courseMode": "online" },
+    { "@type": "CourseInstance", "name": "Bài giảng HSK 3–6 – Trung & Cao cấp HSK 3.0", "courseMode": "online" }
+  ]
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js" defer></script>
+
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+
+<!-- DASHBOARD CÔNG KHAI KHI CHƯA ĐĂNG NHẬP -->
+<div id="landingView" style="display:none">
+  <div class="pub-nav">
+    <div class="brand" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <div class="brand-logo">✦</div>
+      <div>
+        <h1>stralightvn</h1>
+        <small>Học & Luyện HSK 3.0</small>
+      </div>
+    </div>
+    <div class="pub-links">
+      <a href="#pubTools">Công cụ học</a>
+      <a href="#pubLessons">Bài giảng HSK</a>
+      <a href="#pubExams">Đề thi HSK 3.0</a>
+      <a href="#pubCourses">Khóa học</a>
+      <a href="#pubGrammar">Ngữ pháp</a>
+    </div>
+    <div class="hdr-right">
+      <button id="pubCloudBtn" class="cloud-pill loading" type="button" title="Trạng thái đồng bộ dữ liệu">☁️ Đang kết nối…</button>
+      <button id="pubThemeBtn" class="btn ghost sm" type="button" title="Đổi giao diện Sáng/Tối">🌓</button>
+      <button id="pubLoginBtn" class="btn ghost sm" type="button">Đăng nhập</button>
+      <button id="pubRegBtn" class="btn sm" type="button">Đăng ký</button>
+    </div>
+  </div>
+
+  <div class="pub-wrap">
+    <section class="pub-hero">
+      <div class="brand-logo" style="margin:0 auto;width:58px;height:58px;font-size:28px;border-radius:16px">✦</div>
+      <h2>Học và Luyện HSK Chuẩn 3.0</h2>
+      <p>Hệ thống lớp học & luyện thi tiếng Trung HSK 1–6 dành riêng cho học viên và giảng viên stralightvn — thi thử chấm điểm ngay, Flashcard có phát âm, luyện viết chữ Hán và theo dõi học phí minh bạch.</p>
+      <div class="pub-checks">
+        <span>✔ Đề chuẩn HSK 3.0</span>
+        <span>✔ Shadowing & Flashcard phát âm</span>
+        <span>✔ Quản lý lớp & học phí riêng biệt</span>
+      </div>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="pubTryBtn" type="button" style="padding:11px 22px;font-size:15px">Trải nghiệm thi ngay! →</button>
+        <button class="btn ghost" id="pubStartRegBtn" type="button" style="padding:11px 22px;font-size:15px">Tạo tài khoản học sinh</button>
+      </div>
+    </section>
+
+    <div class="pub-stats" id="pubStats"></div>
+
+    <section id="pubTools" class="pub-sec">
+      <div class="grid-3">
+        <div class="feat-tile t-blue" data-pub-act="login">
+          <span class="tag" style="background:rgba(255,255,255,.22);color:#fff">YouTube + AI</span>
+          <h4>🎙 Shadowing luyện nói</h4>
+          <p>Xem video YouTube tiếng Trung, nhại theo câu mẫu và để AI chấm chữa phát âm, thanh điệu.</p>
+        </div>
+        <div class="feat-tile t-teal" data-pub-act="login">
+          <span class="tag" style="background:rgba(255,255,255,.22);color:#fff">Mới</span>
+          <h4>🎧 Nghe chép (Dictation)</h4>
+          <p>Nghe giọng đọc chuẩn nhiều tốc độ, gõ lại câu trả lời và kiểm tra từng chữ đúng/sai ngay lập tức.</p>
+        </div>
+        <div class="feat-tile t-red" data-pub-act="login">
+          <span class="tag" style="background:rgba(255,255,255,.22);color:#fff">Miễn phí</span>
+          <h4>📖 Ngữ pháp tiếng Trung</h4>
+          <p>Tra cứu công thức trọng tâm, ví dụ song ngữ và bài tập mini-quiz có đáp án.</p>
+        </div>
+        <div class="feat-tile t-sky" data-pub-act="login">
+          <span class="tag" style="background:rgba(255,255,255,.22);color:#fff">Miễn phí</span>
+          <h4>🃏 Flashcard từ vựng HSK</h4>
+          <p>Lật thẻ ôn từ vựng do giảng viên biên soạn kèm giọng đọc chuẩn theo cấp HSK 1–6.</p>
+        </div>
+        <div class="feat-tile t-purple" data-pub-act="login">
+          <span class="tag" style="background:rgba(255,255,255,.22);color:#fff">AI Hỗ trợ</span>
+          <h4>🤖 Chấm viết & Trợ lý AI</h4>
+          <p>AI chấm bài viết tiếng Trung chi tiết, chỉ lỗi ngữ pháp và gợi ý nâng cấp câu văn.</p>
+        </div>
+        <div class="feat-tile t-amber" data-pub-act="login">
+          <span class="tag" style="background:rgba(255,255,255,.22);color:#fff">HSK 3.0</span>
+          <h4>🎯 Thi thử HSK 3.0</h4>
+          <p>Phòng thi bấm giờ thực tế, chấm điểm chi tiết kèm giải thích ngay khi nộp bài.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pubLessons" class="pub-sec">
+      <div class="pub-sec-head">
+        <div>
+          <h3>🎁 Học thử 1 bài giảng mỗi khóa HSK 1–6</h3>
+          <div class="mut" style="font-size:13px">Mỗi khóa chỉ mở miễn phí 1 bài học thử duy nhất · Các bài còn lại mở khóa sau khi đăng ký lớp &amp; hoàn thành học phí</div>
+        </div>
+        <button class="btn ghost sm" data-pub-act="login" type="button">Đăng nhập học viên →</button>
+      </div>
+      <div class="pub-filter-bar" id="pubLesTabs">
+        <button class="btn sm" type="button" data-pub-lv="0">Tất cả</button>
+        <button class="btn ghost sm" type="button" data-pub-lv="1">HSK 1</button>
+        <button class="btn ghost sm" type="button" data-pub-lv="2">HSK 2</button>
+        <button class="btn ghost sm" type="button" data-pub-lv="3">HSK 3–6</button>
+      </div>
+      <div class="grid-3" id="pubLessonList">
+        <article class="card pub-les-card" itemscope itemtype="https://schema.org/VideoObject">
+          <div>
+            <span class="tag">HSK 1</span> <span class="tag pub-on">🎁 Học thử</span>
+            <h4 style="margin:8px 0 4px" itemprop="name">Bài giảng HSK 1: Thanh điệu &amp; Pinyin chuẩn HSK 3.0</h4>
+            <p class="mut" style="margin:0" itemprop="description">Học thử miễn phí bài mở đầu: làm chủ 4 thanh điệu, thanh nhẹ và bảng chữ cái Pinyin.</p>
+          </div>
+          <button class="btn sm" type="button" data-pub-act="login">▶ Học thử miễn phí</button>
+        </article>
+        <article class="card pub-les-card">
+          <div>
+            <span class="tag">HSK 1</span> <span class="tag lock-tag">🔒 Khóa học</span>
+            <h4 style="margin:8px 0 4px">Bài giảng HSK 1 (Bài 2): Chào hỏi &amp; giới thiệu bản thân</h4>
+            <p class="mut" style="margin:0">Nội dung dành cho học viên đã đăng ký khóa học HSK 1 tại stralightvn.</p>
+          </div>
+          <button class="btn ghost sm" type="button" data-pub-act="login">🔒 Đăng ký mở khóa</button>
+        </article>
+        <article class="card pub-les-card" itemscope itemtype="https://schema.org/VideoObject">
+          <div>
+            <span class="tag">HSK 2</span> <span class="tag pub-on">🎁 Học thử</span>
+            <h4 style="margin:8px 0 4px" itemprop="name">Bài giảng HSK 2: Giao tiếp mua sắm &amp; hỏi giá</h4>
+            <p class="mut" style="margin:0" itemprop="description">Học thử miễn phí mẫu câu 多少钱, 太贵了, 便宜一点儿 kèm hội thoại thực tế.</p>
+          </div>
+          <button class="btn sm" type="button" data-pub-act="login">▶ Học thử miễn phí</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="pubExams" class="pub-sec">
+      <div class="pub-sec-head">
+        <h3>✨ Đề chuẩn HSK 3.0 nổi bật</h3>
+        <button class="btn ghost sm" data-pub-act="login" type="button">Đăng nhập để làm đề →</button>
+      </div>
+      <div class="grid-3" id="pubExamList"></div>
+    </section>
+
+    <section id="pubCourses" class="pub-sec">
+      <div class="pub-sec-head">
+        <h3>🎓 Khóa học tiếng Trung tại stralightvn</h3>
+        <span class="mut">Giáo trình chuẩn HSK 3.0 · HSK 1 đến HSK 6</span>
+      </div>
+      <div class="grid-3" id="pubCourseList"></div>
+    </section>
+
+    <section id="pubGrammar" class="pub-sec">
+      <div class="pub-sec-head">
+        <h3>📖 Ngữ pháp được tra nhiều</h3>
+        <button class="btn ghost sm" data-pub-act="login" type="button">Xem tất cả →</button>
+      </div>
+      <div class="grid-2" id="pubGrammarList"></div>
+    </section>
+
+    <section class="pub-sec">
+      <div class="card" style="background:linear-gradient(135deg,var(--bg2),var(--card));padding:22px">
+        <div class="grid-2" style="align-items:center">
+          <div>
+            <h3 style="margin:0 0 6px">📞 Chưa biết bắt đầu từ HSK mấy?</h3>
+            <div class="mut">Để lại thông tin, giảng viên stralightvn sẽ tư vấn lộ trình học và xếp lớp phù hợp miễn phí cho bạn.</div>
+          </div>
+          <form id="pubConsultForm">
+            <div class="row">
+              <input id="cName" required placeholder="Họ và tên *">
+              <input id="cPhone" required placeholder="Số điện thoại / Zalo *">
+            </div>
+            <button class="btn" style="width:100%" type="submit">Gửi yêu cầu tư vấn miễn phí</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="pub-footer">
+    <div style="max-width:1080px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px">
+      <div><b>✦ stralightvn</b> — Hệ thống Lớp học & Luyện thi Tiếng Trung HSK 3.0</div>
+      <div>Dành cho Học sinh & Giảng viên · Hỗ trợ HSK 1 – HSK 6</div>
+    </div>
+  </footer>
+</div>
+
+<!-- HỘP THOẠI ĐĂNG NHẬP / ĐĂNG KÝ -->
+<div id="authView" style="display:none">
+  <div class="auth-card">
+    <button id="authCloseBtn" class="auth-close" type="button" title="Đóng">✕</button>
+    <div style="text-align:center">
+      <div class="brand-logo" style="margin:0 auto 10px;width:48px;height:48px;font-size:24px">✦</div>
+      <h2 style="margin:0">stralightvn</h2>
+      <div class="mut">Hệ thống Lớp học & Luyện thi Tiếng Trung HSK 3.0</div>
+    </div>
+
+    <div class="auth-tabs">
+      <button id="tabLogin" class="on" type="button">Đăng nhập</button>
+      <button id="tabReg" type="button">Đăng ký mới</button>
+    </div>
+
+    <form id="loginForm">
+      <div style="margin-bottom:10px">
+        <label>Email tài khoản</label>
+        <input id="lEmail" type="email" autocomplete="email" required placeholder="email đã đăng ký">
+      </div>
+      <div style="margin-bottom:12px">
+        <label>Mật khẩu</label>
+        <div class="pw-wrap">
+          <input id="lPass" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu">
+          <button type="button" class="pw-eye" id="lPassEye" title="Hiện/ẩn mật khẩu">👁</button>
+        </div>
+      </div>
+      <div id="loginErrBox" class="auth-err"></div>
+      <button class="btn" style="width:100%" type="submit">Đăng nhập vào lớp</button>
+      <div class="mut" style="margin-top:10px;text-align:center;font-size:12px">
+        Giảng viên chưa có tài khoản hãy chọn tab <b>Đăng ký mới</b> → Vai trò <b>Giảng viên</b>.
+      </div>
+    </form>
+
+    <form id="regForm" style="display:none">
+      <div style="margin-bottom:10px">
+        <label>Họ và tên</label>
+        <input id="rName" type="text" required placeholder="Nguyễn Văn A">
+      </div>
+      <div style="margin-bottom:10px">
+        <label>Email</label>
+        <input id="rEmail" type="email" autocomplete="email" required placeholder="email@example.com">
+      </div>
+      <div class="row">
+        <div>
+          <label>Mật khẩu</label>
+          <div class="pw-wrap">
+            <input id="rPass" type="password" autocomplete="new-password" required minlength="6" placeholder="Ít nhất 6 ký tự">
+            <button type="button" class="pw-eye" id="rPassEye" title="Hiện/ẩn mật khẩu">👁</button>
+          </div>
+        </div>
+        <div>
+          <label>Vai trò</label>
+          <select id="rRole">
+            <option value="student">🎓 Học sinh</option>
+            <option value="teacher">👩‍🏫 Giảng viên</option>
+          </select>
+        </div>
+      </div>
+      <div id="rHskWrap" style="margin-bottom:10px">
+        <label>Trình độ mục tiêu</label>
+        <select id="rHsk">
+          <option value="1">HSK 1</option>
+          <option value="2">HSK 2</option>
+          <option value="3">HSK 3</option>
+          <option value="4">HSK 4</option>
+          <option value="5">HSK 5</option>
+          <option value="6">HSK 6</option>
+        </select>
+      </div>
+      <div id="rCodeWrap" style="margin-bottom:10px;display:none">
+        <label>Mã xác thực Giảng viên</label>
+        <input id="rCode" type="password" placeholder="Nhập mã giảng viên do quản trị cấp">
+      </div>
+      <div id="regErrBox" class="auth-err"></div>
+      <button class="btn" style="width:100%" type="submit">Tạo tài khoản</button>
+    </form>
+  </div>
+</div>
+
+<!-- ỨNG DỤNG CHÍNH -->
+<div id="appView" style="display:none">
+  <header>
+    <div class="brand" id="brandHome">
+      <div class="brand-logo">✦</div>
+      <div>
+        <h1>stralightvn</h1>
+        <small>Lớp học & Luyện thi HSK 3.0</small>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="user-pill">
+        <span id="hdrName">Người dùng</span>
+        <span id="hdrRole" class="role-badge">Học sinh</span>
+      </div>
+      <button id="appCloudBtn" class="cloud-pill loading" type="button" title="Trạng thái đồng bộ dữ liệu">☁️ Đang kết nối…</button>
+      <button id="themeBtn" class="btn ghost sm" type="button" title="Đổi giao diện Sáng/Tối">🌓</button>
+      <button id="logoutBtn" class="btn ghost sm" type="button">Đăng xuất</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <nav id="nav"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<!-- MODAL BIÊN LAI / THÔNG BÁO -->
+<div id="modalBg" class="modal-bg">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong id="modalTitle" style="font-size:17px">Chi tiết</strong>
+      <button id="modalClose" class="btn ghost sm" type="button">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+
+<script src="/js/config.js"></script>
+<script src="/js/core/utils.js"></script>
+<script src="/js/core/state.js"></script>
+<script src="/js/services/api.js"></script>
+<script src="/js/services/store.js"></script>
+<script src="/js/features/media.js"></script>
+<script src="/js/features/practice-tools.js"></script>
+<script src="/js/features/accounts.js"></script>
+<script src="/js/features/classes.js"></script>
+<script src="/js/features/nav.js"></script>
+<script src="/js/features/studio.js"></script>
+<script src="/js/views/index.js"></script>
+<script src="/js/views/home.js"></script>
+<script src="/js/views/classes.js"></script>
+<script src="/js/views/students.js"></script>
+<script src="/js/views/fees.js"></script>
+<script src="/js/views/lessons.js"></script>
+<script src="/js/views/homework.js"></script>
+<script src="/js/views/exams.js"></script>
+<script src="/js/views/flashcard.js"></script>
+<script src="/js/views/daily.js"></script>
+<script src="/js/views/grammar.js"></script>
+<script src="/js/views/studio-tabs.js"></script>
+<script src="/js/views/write.js"></script>
+<script src="/js/views/calendar.js"></script>
+<script src="/js/views/plan.js"></script>
+<script src="/js/views/bank.js"></script>
+<script src="/js/views/ai.js"></script>
+<script src="/js/views/progress.js"></script>
+<script src="/js/features/auth.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>
