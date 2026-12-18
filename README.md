@@ -16,7 +16,7 @@ Trình duyệt (public/)  ──fetch /api/*──►  Vercel Functions (api/ + 
 | `public/js/features/`, `views/` | Tính năng và từng trang (mỗi trang một file) |
 | `api/` | **BE**: mỗi file là một endpoint, rất mỏng |
 | `lib/` | Logic BE: `permissions.js` (ma trận quyền), `services/`, `repo/` (Supabase hoặc RAM), `session.js` |
-| `supabase/schema.sql` | Bảng `accounts`, `records`, bật RLS không policy |
+| `supabase/migrations/` | Bảng `accounts`, `records`, bật RLS không policy (đẩy lên bằng `npx supabase db push --remote`) |
 | `tests/` | Test BE (`npm test`) |
 
 ### API
@@ -42,7 +42,7 @@ npm test
 ```
 
 ## Triển khai (Supabase + Vercel)
-1. Tạo project Supabase → SQL Editor → chạy `supabase/schema.sql`.
+1. Tạo project Supabase → SQL Editor → chạy `npx supabase db push --remote` (hoặc dán file trong `supabase/migrations/` vào SQL Editor).
 2. Vercel → Import repo → thêm biến môi trường (xem `.env.example`):
    `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET`, `TEACHER_REG_CODE`, (tuỳ chọn) `GEMINI_API_KEY`, `SEED_DEMO=0`.
 3. Deploy. Lần đầu có người mở web, server tự gieo dữ liệu mẫu (hoặc `npm run seed`).
