@@ -325,3 +325,9 @@ i.cal-ev--n{background:#dcebfd}i.cal-ev--d{background:#fdf0d5}
   .more-foot{display:flex;gap:8px;margin-top:16px}
   .more-foot .btn{flex:1}
 }
+
+button.tag-link{border:0;font:inherit;font-size:12px;font-weight:700;cursor:pointer;background:var(--gold2);color:var(--gold-dark)}
+button.tag-link:hover{background:#c5dcf8}
+
+/* Video Google Drive: che nút "mở trong tab mới" của khung xem (góc trên bên phải) */
+.yt-box--drive::after{content:"";position:absolute;top:0;right:0;width:72px;height:64px;z-index:2}

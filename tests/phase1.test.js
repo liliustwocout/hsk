@@ -82,12 +82,12 @@ test("học sinh chỉ nhận dữ liệu của lớp mình và bài học thử
   assert.deepEqual(ids(s2.hw), ["hwB"]);
 });
 
-test("học sinh chưa xếp lớp chỉ thấy bài học thử và thông báo chung", async () => {
+test("học sinh chưa xếp lớp chỉ thấy bài học thử, không nhận thông báo chung của các lớp", async () => {
   const s = await read(none);
   assert.deepEqual(s.classes, []);
   assert.deepEqual(ids(s.lessons), ["thu"]);
   assert.deepEqual(s.hw, []);
-  assert.deepEqual(ids(s.cal), ["calAll"]);
+  assert.deepEqual(ids(s.cal), []);
 });
 
 test("đưa ra khỏi lớp thì mất quyền xem; lớp đã xoá không biến thành nội dung chung", async () => {
@@ -161,6 +161,15 @@ test("giao bài phải chọn lớp có thật và có tên", async () => {
   assert.equal((await up(gv, { hw: [{ id: "h1", title: "x", classId: "khong-co" }] })).length, 1);
   assert.equal((await up(gv, { hw: [{ id: "h1", title: "", classId: "A" }] })).length, 1);
   assert.deepEqual(await up(gv, { classes: [{ id: "Moi", name: "Mới", hsk: 5 }], hw: [{ id: "hm", title: "x", classId: "Moi" }] }), []);
+});
+
+test("bài tập gắn với bài giảng: bài phải có thật và đúng lớp; học sinh lớp đó thấy mã bài", async () => {
+  assert.deepEqual(await up(gv, { hw: [{ id: "hl", title: "Luyện bài 1", classId: "A", hsk: 1, lessonId: "l1" }] }), []);
+  assert.equal((await up(gv, { hw: [{ id: "hx", title: "x", classId: "A", lessonId: "khong-co" }] })).length, 1);
+  assert.equal((await up(gv, { hw: [{ id: "hx", title: "x", classId: "A", lessonId: "l1a2" }] })).length, 1); // bài riêng của lớp A2
+  assert.equal((await up(gv, { hw: [{ id: "hx", title: "x", classId: "B", lessonId: "l1" }] })).length, 1); // khoá HSK 1, lớp B học HSK 2
+  assert.deepEqual(await up(gv, { hw: [{ id: "hr", title: "Riêng A2", classId: "A2", hsk: 1, lessonId: "l1a2" }] }), []);
+  assert.equal((await read(a)).hw.find(h => h.id === "hl").lessonId, "l1");
 });
 
 test("nộp bài: chỉ bài của lớp mình, không trống, mỗi bài một lần; máy chủ ghi tên và giờ", async () => {

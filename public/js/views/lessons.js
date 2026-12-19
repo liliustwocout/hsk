@@ -206,9 +206,11 @@ Object.assign(Views, {
         : inMyClass ? `<button class="btn${done ? " ghost" : ""}" type="button" id="lsDone" aria-pressed="${done}">${doneLabel(done)}</button>` : ""}
  <button class="btn ghost sm" type="button" data-go-les="${esc(next ? next.id : "")}" ${next ? "" : "disabled"}>Bài tiếp theo</button>
  </div>
- </article>`;
+ </article>
+ ${lessonHwBlock(l, teacher)}`;
 
     hydrateIdbVideos($("main"));
+    bindLessonHw(l, teacher);
     $("lsBack").onclick = () => goTab("lessons");
     $("main").querySelectorAll("[data-go-les]").forEach(b => { b.onclick = () => openLesson(b.dataset.goLes); });
     if ($("lsEdit")) $("lsEdit").onclick = () => openLessonForm(store.lessons.find(x => x.id === l.id));

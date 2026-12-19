@@ -87,9 +87,9 @@ function renderVideoPlayerMarkup(lesson) {
   }
   const drive = driveEmbedUrl(link);
   if (drive) {
-    const open = /^https?:/i.test(link) ? link : "https://" + link;
-    return `<div class="yt-box"><iframe src="${esc(drive)}" allowfullscreen allow="autoplay; fullscreen"></iframe></div>
- <div class="mut" style="margin-top:8px">Video không hiện? Hãy đăng nhập tài khoản Google đã được cấp quyền, hoặc <a href="${esc(open)}" target="_blank" rel="noopener">mở video trong tab mới</a>.</div>`;
+    // .yt-box--drive che nút "mở trong tab mới" của Google ở góc trên bên phải khung xem.
+    return `<div class="yt-box yt-box--drive"><iframe src="${esc(drive)}" allowfullscreen allow="autoplay; fullscreen"></iframe></div>
+ <div class="mut" style="margin-top:8px">Video không hiện? Hãy đăng nhập tài khoản Google đã được cấp quyền xem.</div>`;
   }
   if ((lesson.videoType === "direct" || isDirectVideoUrl(link)) && (/^https?:\/\//i.test(link) || /^blob:/i.test(link))) {
     return `<div class="yt-box"><video src="${esc(link)}" controls playsinline preload="metadata"></video></div>`;
