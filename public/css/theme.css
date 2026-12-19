@@ -326,8 +326,28 @@ i.cal-ev--n{background:#dcebfd}i.cal-ev--d{background:#fdf0d5}
   .more-foot .btn{flex:1}
 }
 
-button.tag-link{border:0;font:inherit;font-size:12px;font-weight:700;cursor:pointer;background:var(--gold2);color:var(--gold-dark)}
-button.tag-link:hover{background:#c5dcf8}
 
 /* Video Google Drive: che nút "mở trong tab mới" của khung xem (góc trên bên phải) */
 .yt-box--drive::after{content:"";position:absolute;top:0;right:0;width:72px;height:64px;z-index:2}
+
+/* ---------- Luyện tập sau bài giảng ---------- */
+.prac-item{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+.prac-item:first-of-type{border-top:0}
+.prac-item .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold2);color:var(--gold-dark);display:grid;place-items:center;font-weight:700;font-size:14px}
+.prac-a{margin-top:10px;border-radius:16px;background:var(--bg2);padding:10px 14px}
+.prac-a summary{cursor:pointer;font-weight:700;color:var(--gold-dark);list-style:none}
+.prac-a summary::-webkit-details-marker{display:none}
+.prac-a[open] summary{margin-bottom:8px}
+.prac-edit{display:grid;gap:8px;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:18px;background:var(--bg2)}
+.prac-head{display:flex;justify-content:space-between;align-items:center}
+.po-list{display:grid;gap:6px}
+.po-row{display:flex;align-items:center;gap:8px;margin:0}
+.po-row .pr{width:auto;flex:none}
+.prac-opts{display:grid;gap:8px;margin-top:10px}
+.prac-opt{display:flex;align-items:center;gap:10px;margin:0;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font-weight:500;color:var(--ink)}
+.prac-opt:hover{border-color:var(--gold)}
+.prac-opt input{width:auto;flex:none}
+.prac-text{margin-top:10px;max-width:420px}
+.prac-fb{margin-top:8px;font-size:14px;line-height:1.55}
+.prac-item.ok .prac-fb{color:#14633a}.prac-item.bad .prac-fb{color:#a82a1e}
+.prac-item.ok .num{background:#dcf5e6;color:#14633a}.prac-item.bad .num{background:#fde8e8;color:#a82a1e}

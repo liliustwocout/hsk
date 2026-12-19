@@ -163,13 +163,37 @@ test("giao bài phải chọn lớp có thật và có tên", async () => {
   assert.deepEqual(await up(gv, { classes: [{ id: "Moi", name: "Mới", hsk: 5 }], hw: [{ id: "hm", title: "x", classId: "Moi" }] }), []);
 });
 
-test("bài tập gắn với bài giảng: bài phải có thật và đúng lớp; học sinh lớp đó thấy mã bài", async () => {
-  assert.deepEqual(await up(gv, { hw: [{ id: "hl", title: "Luyện bài 1", classId: "A", hsk: 1, lessonId: "l1" }] }), []);
-  assert.equal((await up(gv, { hw: [{ id: "hx", title: "x", classId: "A", lessonId: "khong-co" }] })).length, 1);
-  assert.equal((await up(gv, { hw: [{ id: "hx", title: "x", classId: "A", lessonId: "l1a2" }] })).length, 1); // bài riêng của lớp A2
-  assert.equal((await up(gv, { hw: [{ id: "hx", title: "x", classId: "B", lessonId: "l1" }] })).length, 1); // khoá HSK 1, lớp B học HSK 2
-  assert.deepEqual(await up(gv, { hw: [{ id: "hr", title: "Riêng A2", classId: "A2", hsk: 1, lessonId: "l1a2" }] }), []);
-  assert.equal((await read(a)).hw.find(h => h.id === "hl").lessonId, "l1");
+const PRAC = [
+  { t: "choice", q: "“你好” nghĩa là gì?", opts: ["Tạm biệt", "Xin chào", "Cảm ơn"], ans: 1, exp: "你好 = xin chào" },
+  { t: "text", q: "Viết pinyin của 谢谢", ans: ["xièxie", "xie xie"], exp: "" },
+];
+const pl = extra => ({ id: "lp", title: "Bài có luyện", hsk: 1, courseId: "course_hsk1", classId: "A", link: "", practice: PRAC, ...extra });
+
+test("bài luyện trong bài giảng: giảng viên lưu đúng dạng; dạng sai bị từ chối; học sinh không sửa", async () => {
+  assert.deepEqual(await up(gv, { lessons: [pl()] }), []);
+  assert.deepEqual((await read(a)).lessons.find(l => l.id === "lp").practice, PRAC);
+  const bad = [
+    "x", [{ t: "choice", q: "", opts: ["a", "b"], ans: 0 }], [{ t: "choice", q: "q", opts: ["a"], ans: 0 }],
+    [{ t: "choice", q: "q", opts: ["a", "b"], ans: 2 }], [{ t: "text", q: "q", ans: [] }], [{ t: "text", q: "q", ans: [" "] }],
+    [{ t: "khac", q: "q" }], Array.from({ length: 31 }, () => PRAC[1]), [{ t: "text", q: "q".repeat(2001), ans: ["a"] }],
+  ];
+  for (const practice of bad) assert.equal((await up(gv, { lessons: [pl({ practice })] })).length, 1, JSON.stringify(practice).slice(0, 60));
+  assert.equal((await up(a, { lessons: [pl({ practice: [] })] })).length, 1);
+});
+
+test("nộp bài luyện: máy chủ tự chấm, ghi điểm, đếm lần làm; không giả điểm; chỉ học sinh của lớp", async () => {
+  const send = (who, answers, extra = {}) => up(who, { practiceResults: [{ id: `${who.id}::lp`, userId: who.id, lessonId: "lp", answers, ...extra }] });
+  assert.deepEqual(await send(a, [1, " Xièxie "]), []);
+  let r = (await read(a)).practiceResults.find(x => x.lessonId === "lp");
+  assert.deepEqual([r.correct, r.total, r.score, r.attempts, r.best], [2, 2, 100, 1, 100]);
+  assert.deepEqual(await send(a, [0, "sai"], { score: 100, correct: 2, best: 100 }), []); // gửi kèm điểm giả
+  r = (await read(a)).practiceResults.find(x => x.lessonId === "lp");
+  assert.deepEqual([r.correct, r.score, r.attempts, r.best], [0, 0, 2, 100]);
+  assert.equal((await send(b, [1, "xie xie"])).length, 1); // lớp B không có bài này
+  assert.equal((await up(a, { practiceResults: [{ id: "id-la", userId: a.id, lessonId: "lp", answers: [1, "x"] }] })).length, 1);
+  assert.equal((await send(gv, [1, "x"])).length, 1); // giảng viên không nộp hộ
+  assert.equal((await read(b)).practiceResults.length, 0);
+  assert.equal((await read(gv)).practiceResults.some(x => x.userId === a.id), true);
 });
 
 test("nộp bài: chỉ bài của lớp mình, không trống, mỗi bài một lần; máy chủ ghi tên và giờ", async () => {

@@ -17,6 +17,96 @@ function setLessonDone(lessonId, done) {
   saveStore();
 }
 
+const myPractice = id => store.practiceResults.find(r => r.userId === currentUser.id && r.lessonId === id);
+
+/** Khối luyện tập ở cuối bài giảng: học sinh làm, nộp là chấm điểm ngay. Không hạn nộp. */
+function practiceBlock(l, teacher) {
+  const list = Array.isArray(l.practice) ? l.practice : [];
+  if (!list.length) return teacher ? `<section class="card" style="margin-top:14px"><h3 style="margin:0">Luyện tập</h3><div class="mut" style="margin-top:6px">Bài này chưa có phần luyện tập. Bấm "Sửa bài giảng" để thêm câu hỏi, học sinh làm xong được chấm điểm ngay.</div></section>` : "";
+  const ansText = x => (x.t === "choice" ? x.opts[x.ans] : x.ans.join(" / "));
+  if (teacher) {
+    const classes = store.classes.filter(c => lessonInClass(l, c));
+    const stu = store.accounts.filter(a => a.role === "student" && getUserClassIds(a).some(id => classes.some(c => c.id === id)));
+    return `
+ <section class="card" style="margin-top:14px">
+ <h3 style="margin:0">Luyện tập (${list.length} câu)</h3>
+ ${list.map((x, i) => `<div class="prac-item"><span class="num">${i + 1}</span><div style="min-width:0;flex:1"><div style="white-space:pre-line">${esc(x.q)}</div><div class="mut" style="margin-top:4px">Đáp án: <b>${esc(ansText(x))}</b>${x.t === "choice" ? ` · ${x.opts.length} lựa chọn` : ""}</div></div></div>`).join("")}
+ <details class="prac-a" style="margin-top:10px"><summary>Kết quả của học sinh (${stu.filter(a => store.practiceResults.some(r => r.userId === a.id && r.lessonId === l.id)).length}/${stu.length} đã làm)</summary>
+ ${stu.map(a => { const r = store.practiceResults.find(x => x.userId === a.id && x.lessonId === l.id);
+      return `<div class="item"><b>${esc(a.name)}</b>${r ? `<span class="tag ${r.score >= 80 ? "paid" : r.score >= 50 ? "" : "unpaid"}">${r.correct}/${r.total} câu · ${r.score} điểm</span><span class="mut">tốt nhất ${r.best} · ${r.attempts} lần làm</span>` : '<span class="mut">Chưa làm</span>'}</div>`; }).join("") || '<div class="mut">Chưa có học sinh nào trong lớp học bài này.</div>'}
+ </details>
+ </section>`;
+  }
+  const last = myPractice(l.id);
+  return `
+ <section class="card" style="margin-top:14px" aria-labelledby="lsPracTitle">
+ <h3 id="lsPracTitle" style="margin:0">Luyện tập</h3>
+ <div class="mut" style="margin:4px 0 6px" id="pracInfo">${last ? `Lần gần nhất: ${last.correct}/${last.total} câu đúng, ${last.score} điểm. Tốt nhất ${last.best} điểm, đã làm ${last.attempts} lần.` : "Làm xong bấm nộp, bài được chấm điểm ngay. Không có hạn nộp, làm lại bao nhiêu lần cũng được."}</div>
+ <form id="pracForm">
+ ${list.map((x, i) => `
+ <div class="prac-item" data-q="${i}">
+ <span class="num">${i + 1}</span>
+ <div style="min-width:0;flex:1">
+ <div style="white-space:pre-line;line-height:1.6">${esc(x.q)}</div>
+ ${x.t === "choice"
+    ? `<div class="prac-opts">${x.opts.map((o, k) => `<label class="prac-opt"><input type="radio" name="pq${i}" value="${k}"> <span>${esc(o)}</span></label>`).join("")}</div>`
+    : `<input class="prac-text" name="pq${i}" autocomplete="off" placeholder="Gõ đáp án của bạn">`}
+ <div class="prac-fb" aria-live="polite"></div>
+ </div>
+ </div>`).join("")}
+ <div id="pracErr" class="auth-err"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+ <button class="btn" type="submit" id="pracSubmit">Nộp bài và chấm điểm</button>
+ <button class="btn ghost" type="button" id="pracRedo" style="display:none">Làm lại</button>
+ </div>
+ </form>
+ </section>`;
+}
+
+function bindPractice(l) {
+  const form = $("pracForm");
+  if (!form) return;
+  const list = l.practice, rows = [...form.querySelectorAll(".prac-item")];
+  const read = () => list.map((x, i) => {
+    if (x.t === "choice") { const c = form.querySelector(`input[name=pq${i}]:checked`); return c ? Number(c.value) : null; }
+    return form.querySelector(`input[name=pq${i}]`).value;
+  });
+  const ansText = x => (x.t === "choice" ? x.opts[x.ans] : x.ans.join(" / "));
+  const lock = on => form.querySelectorAll("input").forEach(i => { i.disabled = on; });
+  form.onsubmit = e => {
+    e.preventDefault();
+    setAuthErr("pracErr", "");
+    const answers = read();
+    const empty = answers.findIndex((v, i) => (list[i].t === "choice" ? v == null : !String(v).trim()));
+    if (empty >= 0) { setAuthErr("pracErr", `Hãy trả lời câu ${empty + 1} (và các câu còn trống) trước khi nộp.`); rows[empty].scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+    const g = gradePractice(list, answers);
+    rows.forEach((row, i) => {
+      const x = list[i], ok = g.marks[i];
+      row.classList.toggle("ok", ok);
+      row.classList.toggle("bad", !ok);
+      row.querySelector(".prac-fb").innerHTML = `<b>${ok ? "Đúng" : "Chưa đúng"}.</b>${ok ? "" : ` Đáp án: <b>${esc(ansText(x))}</b>.`}${x.exp ? `<div>${esc(x.exp)}</div>` : ""}`;
+    });
+    // Ghi kết quả ngay để hiện; máy chủ chấm lại và ghi điểm chính thức.
+    const id = `${currentUser.id}::${l.id}`, prev = store.practiceResults.find(r => r.id === id), now = Date.now();
+    const rec = { id, userId: currentUser.id, lessonId: l.id, answers, correct: g.correct, total: g.total, score: g.score, attempts: (prev ? prev.attempts : 0) + 1, best: Math.max(prev ? prev.best : 0, g.score), at: now };
+    if (prev) Object.assign(prev, rec); else store.practiceResults.push(rec);
+    saveStore();
+    $("pracInfo").textContent = `Kết quả: ${g.correct}/${g.total} câu đúng, ${g.score} điểm. Tốt nhất ${rec.best} điểm, đã làm ${rec.attempts} lần.`;
+    lock(true);
+    $("pracSubmit").style.display = "none";
+    $("pracRedo").style.display = "";
+    toast(`${g.correct}/${g.total} câu đúng, ${g.score} điểm.`);
+  };
+  $("pracRedo").onclick = () => {
+    form.reset();
+    lock(false);
+    rows.forEach(r => { r.classList.remove("ok", "bad"); r.querySelector(".prac-fb").innerHTML = ""; });
+    $("pracSubmit").style.display = "";
+    $("pracRedo").style.display = "none";
+    rows[0].scrollIntoView({ block: "center", behavior: "smooth" });
+  };
+}
+
 function openLesson(id) {
   window._lessonId = id;
   goTab("lesson");
@@ -40,6 +130,10 @@ function openLessonForm(lesson, preset = {}) {
  <div class="mut" id="lfLinkInfo" style="margin-top:4px" aria-live="polite"></div>
  <label for="lfDesc" style="margin-top:10px">Nội dung, ghi chú của bài</label>
  <textarea id="lfDesc" rows="3" placeholder="Nội dung chính, từ vựng, việc cần chuẩn bị...">${esc(cur.desc || "")}</textarea>
+ <label style="margin-top:10px;display:block">Bài luyện tập sau bài giảng (không bắt buộc)</label>
+ <div class="mut" style="font-size:12.5px;margin:0 0 6px">Học sinh làm ngay dưới video, nộp là được chấm điểm tức thì. Không có hạn nộp.</div>
+ <div id="lfPrac"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn ghost sm" type="button" id="lfPracAddC">Thêm câu trắc nghiệm</button><button class="btn ghost sm" type="button" id="lfPracAddT">Thêm câu điền đáp án</button></div>
  <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer"><input type="checkbox" id="lfTrial" style="width:auto" ${getLessonTrialFlag(cur) ? "checked" : ""}> Bài học thử: ai cũng xem được, kể cả khách (mỗi cấp HSK một bài)</label>
  <div id="lfErr" class="auth-err"></div>
  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
@@ -70,18 +164,82 @@ function openLessonForm(lesson, preset = {}) {
   $("lfLink").oninput = linkOk;
   linkOk();
 
+  let pracSeq = 0;
+  const addPrac = (x = { t: "choice" }) => {
+    const row = document.createElement("div");
+    row.className = "prac-edit";
+    row.dataset.t = x.t;
+    const name = `pr${++pracSeq}`;
+    const optRow = (v = "", checked = false) => `<label class="po-row"><input type="radio" name="${name}" class="pr"${checked ? " checked" : ""} title="Đáp án đúng"><input class="po" maxlength="300" placeholder="Lựa chọn"></label>`;
+    row.innerHTML = `
+ <div class="prac-head"><b>${x.t === "choice" ? "Trắc nghiệm" : "Điền đáp án"}</b><button class="btn danger sm" type="button" data-rm>Xóa câu</button></div>
+ <textarea class="pq" rows="2" maxlength="2000" placeholder="Đề / câu hỏi"></textarea>
+ ${x.t === "choice"
+    ? `<div class="po-list"></div><button class="btn ghost sm" type="button" data-addopt>Thêm lựa chọn</button><div class="mut" style="font-size:12.5px">Chọn nút tròn ở lựa chọn đúng.</div>`
+    : `<textarea class="pa" rows="2" maxlength="1500" placeholder="Đáp án đúng, mỗi dòng một đáp án được chấp nhận (không phân biệt hoa thường, bỏ qua dấu cách và dấu câu)"></textarea>`}
+ <input class="pe" maxlength="2000" placeholder="Giải thích, hiện sau khi chấm (không bắt buộc)">`;
+    row.querySelector(".pq").value = x.q || "";
+    row.querySelector(".pe").value = x.exp || "";
+    if (x.t === "choice") {
+      const list = row.querySelector(".po-list");
+      const add = (v = "", ok = false) => {
+        list.insertAdjacentHTML("beforeend", optRow());
+        const last = list.lastElementChild;
+        last.querySelector(".po").value = v;
+        last.querySelector(".pr").checked = ok;
+      };
+      const opts = x.opts && x.opts.length ? x.opts : ["", "", "", ""];
+      opts.forEach((o, i) => add(o, i === x.ans));
+      row.querySelector("[data-addopt]").onclick = () => { if (list.children.length >= 6) { toast("Tối đa 6 lựa chọn."); return; } add(); };
+    } else row.querySelector(".pa").value = (x.ans || []).join("\n");
+    row.querySelector("[data-rm]").onclick = () => row.remove();
+    $("lfPrac").appendChild(row);
+  };
+  (cur.practice || []).forEach(addPrac);
+  const addMore = t => { if ($("lfPrac").children.length >= 30) { toast("Tối đa 30 câu."); return; } addPrac({ t }); };
+  $("lfPracAddC").onclick = () => addMore("choice");
+  $("lfPracAddT").onclick = () => addMore("text");
+
+  /** Đọc các câu luyện trong form; trả về { list } hoặc { error }. Câu để trống hoàn toàn thì bỏ qua. */
+  const readPractice = () => {
+    const list = [];
+    for (const [i, r] of [...$("lfPrac").children].entries()) {
+      const q = r.querySelector(".pq").value.trim(), exp = r.querySelector(".pe").value.trim(), n = `Câu ${i + 1}: `;
+      if (r.dataset.t === "choice") {
+        const rows = [...r.querySelectorAll(".po-row")].map(o => ({ v: o.querySelector(".po").value.trim(), ok: o.querySelector(".pr").checked }));
+        const used = rows.filter(o => o.v);
+        if (!q && !used.length) continue;
+        if (!q) return { error: n + "chưa nhập đề." };
+        if (used.length < 2) return { error: n + "cần ít nhất 2 lựa chọn." };
+        const ans = used.findIndex(o => o.ok);
+        if (ans < 0) return { error: n + "hãy chọn lựa chọn đúng." };
+        list.push({ t: "choice", q, opts: used.map(o => o.v), ans, exp });
+      } else {
+        const ans = r.querySelector(".pa").value.split("\n").map(x => x.trim()).filter(Boolean);
+        if (!q && !ans.length) continue;
+        if (!q) return { error: n + "chưa nhập đề." };
+        if (!ans.length) return { error: n + "cần ít nhất một đáp án đúng." };
+        list.push({ t: "text", q, ans, exp });
+      }
+    }
+    return { list };
+  };
+
   $("lfCancel").onclick = closeModal;
   $("lfForm").onsubmit = e => {
     e.preventDefault();
     const title = $("lfTitle").value.trim();
     if (!title) { setAuthErr("lfErr", "Hãy nhập tên bài giảng."); return; }
+    const pr = readPractice();
+    if (pr.error) { setAuthErr("lfErr", pr.error); return; }
+    const practice = pr.list;
     if (!linkOk()) { setAuthErr("lfErr", "Link video chưa đúng."); return; }
     const course = getCourse($("lfCourse").value);
     if (!course) { setAuthErr("lfErr", "Khóa học này vừa bị xóa, hãy chọn khóa khác."); return; }
     const link = $("lfLink").value.trim();
     const siblings = store.lessons.filter(l => courseIdOf(l) === course.id && (!lesson || l.id !== lesson.id));
     const order = Number($("lfOrder").value) || Math.max(0, ...siblings.map(l => Number(l.order) || 0)) + 1;
-    const fields = { title, courseId: course.id, hsk: Number(course.hsk), classId: $("lfCls").value, order, link, desc: $("lfDesc").value.trim() };
+    const fields = { title, courseId: course.id, hsk: Number(course.hsk), classId: $("lfCls").value, order, link, desc: $("lfDesc").value.trim(), practice };
     const trial = $("lfTrial").checked;
 
     // Lấy lại bản ghi theo id: dữ liệu có thể vừa được làm mới từ máy chủ trong lúc mở form.
@@ -207,10 +365,10 @@ Object.assign(Views, {
  <button class="btn ghost sm" type="button" data-go-les="${esc(next ? next.id : "")}" ${next ? "" : "disabled"}>Bài tiếp theo</button>
  </div>
  </article>
- ${lessonHwBlock(l, teacher)}`;
+ ${practiceBlock(l, teacher)}`;
 
     hydrateIdbVideos($("main"));
-    bindLessonHw(l, teacher);
+    bindPractice(l);
     $("lsBack").onclick = () => goTab("lessons");
     $("main").querySelectorAll("[data-go-les]").forEach(b => { b.onclick = () => openLesson(b.dataset.goLes); });
     if ($("lsEdit")) $("lsEdit").onclick = () => openLessonForm(store.lessons.find(x => x.id === l.id));

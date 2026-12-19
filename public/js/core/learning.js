@@ -69,3 +69,15 @@ function studentProgress(data, studentId, cls) {
     pct: lessons.length ? Math.round((lessonsDone / lessons.length) * 100) : 0,
   };
 }
+
+
+/* ---------- Chấm bài luyện trong bài giảng (cùng cách chấm với máy chủ: lib/practice.js) ---------- */
+const normAnswer = s => String(s ?? "").normalize("NFC").toLowerCase().replace(/[\s.,;:!?'"“”‘’，。！？、；：()（）\-]/g, "");
+
+function gradePractice(practice, answers) {
+  const marks = practice.map((x, i) => (x.t === "choice"
+    ? answers[i] === x.ans
+    : typeof answers[i] === "string" && normAnswer(answers[i]) !== "" && x.ans.some(a => normAnswer(a) === normAnswer(answers[i]))));
+  const correct = marks.filter(Boolean).length, total = practice.length;
+  return { marks, correct, total, score: total ? Math.round((correct / total) * 100) : 0 };
+}

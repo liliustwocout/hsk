@@ -8,14 +8,14 @@
 
 const SYNC_COLS = [
  "courses", "classes", "fees", "lessons", "hw", "submissions", "vocab", "exams", "examResults",
- "grammar", "shadow", "dictation", "dictationResults", "bank", "cal", "plans", "lessonProgress",
+ "grammar", "shadow", "dictation", "dictationResults", "bank", "cal", "plans", "lessonProgress", "practiceResults",
 ];
 
 const emptyStore = () => ({
   accounts: [], courses: [], classes: [], _classesInit: false, fees: [],
   bankInfo: { bank: "", accNo: "", accName: "" },
   lessons: [], hw: [], submissions: [], vocab: [], exams: [], examResults: [], grammar: [],
-  shadow: [], dictation: [], dictationResults: [], studioProgress: {}, bank: [], cal: [], plans: [], lessonProgress: [],
+  shadow: [], dictation: [], dictationResults: [], studioProgress: {}, bank: [], cal: [], plans: [], lessonProgress: [], practiceResults: [],
   progress: { l1: 0, l2: 0, l3: 0, l4: 0, l5: 0, l6: 0 },
   meta: { studentCount: 0, vocabCount: 0, features: [] },
 });

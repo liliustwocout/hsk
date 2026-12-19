@@ -1,14 +1,9 @@
 /* Trang: homework (giao bài, nộp bài, theo dõi nộp bài) */
 
 /** Form giao / sửa bài tập. hw = null → giao bài mới. */
-function openHwForm(hw, presetClass, presetLesson) {
+function openHwForm(hw, presetClass) {
   if (!store.classes.length) { toast("Hãy tạo lớp học trước khi giao bài."); return; }
-  const cur = hw || { classId: presetClass || "", lessonId: presetLesson || "", due: "" };
-  const lessonOpts = (clsId, selected) => {
-    const cls = getClassById(clsId);
-    const list = cls ? sortLessons(store.lessons.filter(l => lessonInClass(l, cls))) : [];
-    return `<option value="">Không gắn bài giảng nào</option>` + list.map(l => `<option value="${esc(l.id)}"${l.id === selected ? " selected" : ""}>${esc(l.title)}</option>`).join("");
-  };
+  const cur = hw || { classId: presetClass || "", due: "" };
   openModal(hw ? "Sửa bài tập" : "Giao bài tập", `
  <form id="hfForm">
  <label for="hfTitle">Tên bài tập *</label><input id="hfTitle" value="${esc(cur.title || "")}" placeholder="vd: Viết 20 chữ Hán bài 4">
@@ -16,9 +11,6 @@ function openHwForm(hw, presetClass, presetLesson) {
  <div><label for="hfCls">Giao cho lớp *</label><select id="hfCls"><option value="">Chọn lớp</option>${store.classes.map(c => `<option value="${esc(c.id)}"${c.id === cur.classId ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
  <div><label for="hfDue">Hạn nộp (để trống = không giới hạn)</label><input id="hfDue" type="date" value="${esc(cur.due || "")}"></div>
  </div>
- <label for="hfLes" style="margin-top:10px;display:block">Thuộc bài giảng</label>
- <select id="hfLes">${lessonOpts(cur.classId, cur.lessonId)}</select>
- <div class="mut" style="font-size:12.5px;margin-top:4px">Bài tập sẽ hiện ở cuối trang bài giảng này. Chọn lớp trước để thấy danh sách bài.</div>
  <label for="hfDesc">Yêu cầu chi tiết</label>
  <textarea id="hfDesc" rows="4" placeholder="Nhập yêu cầu bài tập, cách nộp...">${esc(cur.desc || "")}</textarea>
  <div id="hfErr" class="auth-err"></div>
@@ -28,13 +20,12 @@ function openHwForm(hw, presetClass, presetLesson) {
  </div>
  </form>`);
   $("hfCancel").onclick = closeModal;
-  $("hfCls").onchange = () => { $("hfLes").innerHTML = lessonOpts($("hfCls").value, ""); };
   $("hfForm").onsubmit = e => {
     e.preventDefault();
     const title = $("hfTitle").value.trim(), cls = getClassById($("hfCls").value);
     if (!title) { setAuthErr("hfErr", "Hãy nhập tên bài tập."); return; }
     if (!cls) { setAuthErr("hfErr", "Hãy chọn lớp để giao bài."); return; }
-    const fields = { title, classId: cls.id, hsk: Number(cls.hsk) || 1, due: $("hfDue").value || "", desc: $("hfDesc").value.trim(), lessonId: $("hfLes").value || "" };
+    const fields = { title, classId: cls.id, hsk: Number(cls.hsk) || 1, due: $("hfDue").value || "", desc: $("hfDesc").value.trim() };
     if (hw) {
       const target = store.hw.find(h => h.id === hw.id);
       if (!target) { closeModal(); toast("Bài tập này vừa bị xóa."); Views.hw(); return; }
@@ -45,51 +36,6 @@ function openHwForm(hw, presetClass, presetLesson) {
     toast(hw ? "Đã lưu bài tập." : `Đã giao bài cho ${cls.name}.`);
     renderMain();
   };
-}
-
-/** Nhãn "Bài: ..." bấm được, dẫn tới bài giảng của bài tập. */
-const hwLessonTag = hw => {
-  const l = hw.lessonId && store.lessons.find(x => x.id === hw.lessonId);
-  return l ? `<button type="button" class="tag tag-link" data-go-lesson="${esc(l.id)}">Bài: ${esc(l.title)}</button>` : "";
-};
-
-/** Khối "Bài tập thực hành" ở cuối trang bài giảng. */
-function lessonHwBlock(l, teacher) {
-  const list = store.hw.filter(h => h.lessonId === l.id);
-  const rows = list.map(x => {
-    const mySub = teacher ? null : store.submissions.find(s => s.hwId === x.id && s.studentId === currentUser.id);
-    const target = teacher ? hwStudents(x) : [];
-    const sent = target.filter(stu => store.submissions.some(s => s.hwId === x.id && s.studentId === stu.id)).length;
-    return `
- <div class="item hw-row">
- <div>
- <b>${esc(x.title)}</b> ${classBadge(x.classId)} ${teacher ? `<span class="tag">${sent}/${target.length} đã nộp</span>` : subTag(mySub)}
- <div class="mut" style="margin-top:4px">Hạn nộp: <b>${esc(fmtDay(x.due) || "Không giới hạn")}</b>${mySub ? ` · Nộp lúc ${esc(subTime(mySub))}` : ""}</div>
- ${x.desc ? `<div style="margin-top:4px;white-space:pre-line">${esc(x.desc)}</div>` : ""}
- </div>
- <div class="les-acts">${teacher
-      ? `<button class="btn sm" data-hw-view="${esc(x.id)}" type="button">Xem bài nộp</button><button class="btn ghost sm" data-hw-edit="${esc(x.id)}" type="button">Sửa</button>`
-      : `<button class="btn sm${mySub ? " ghost" : ""}" data-hw-sub="${esc(x.id)}" type="button">${mySub ? "Xem hoặc sửa bài nộp" : "Nộp bài"}</button>`}</div>
- </div>`;
-  }).join("");
-  if (!rows && !teacher) return "";
-  return `
- <section class="card" style="margin-top:14px" aria-labelledby="lsHwTitle">
- <div class="page-head" style="margin-bottom:6px"><h3 id="lsHwTitle" style="margin:0">Bài tập thực hành</h3>
- ${teacher ? '<button class="btn sm" type="button" id="lsHwAdd">Giao bài cho bài này</button>' : ""}</div>
- ${rows || '<div class="mut">Chưa có bài tập nào cho bài giảng này.</div>'}
- </section>`;
-}
-
-function bindLessonHw(l, teacher) {
-  const each = (attr, fn) => $("main").querySelectorAll(`[${attr}]`).forEach(b => { b.onclick = () => fn(b.getAttribute(attr)); });
-  each("data-hw-sub", openSubmitForm);
-  each("data-hw-view", openSubmissionsModal);
-  each("data-hw-edit", id => openHwForm(store.hw.find(h => h.id === id)));
-  if (teacher && $("lsHwAdd")) {
-    const cls = l.classId || (store.classes.find(c => lessonInClass(l, c)) || {}).id || "";
-    $("lsHwAdd").onclick = () => openHwForm(null, cls, l.id);
-  }
 }
 
 const subTime = s => (s.submittedTs ? fmtTime(s.submittedTs) : fmtDay(s.submittedAt));
@@ -175,7 +121,7 @@ Object.assign(Views, {
       return `
  <div class="item hw-row">
  <div>
- <b>${esc(x.title)}</b> ${classBadge(x.classId)} ${hwLessonTag(x)} ${teacher ? `<span class="tag">${sent}/${target.length} đã nộp</span>` : subTag(mySub)}
+ <b>${esc(x.title)}</b> ${classBadge(x.classId)} ${teacher ? `<span class="tag">${sent}/${target.length} đã nộp</span>` : subTag(mySub)}
  <div class="mut" style="margin-top:4px">Hạn nộp: <b>${esc(fmtDay(x.due) || "Không giới hạn")}</b>${overdue ? " (đã quá hạn)" : ""}${mySub ? ` · Nộp lúc ${esc(subTime(mySub))}` : ""}</div>
  ${x.desc ? `<div style="margin-top:4px;white-space:pre-line">${esc(x.desc)}</div>` : ""}
  </div>
@@ -190,7 +136,6 @@ Object.assign(Views, {
     }).join("") || `<div class="mut">${teacher ? "Chưa có bài tập nào." : "Chưa có bài tập nào được giao."}</div>`}
  </div>`;
 
-    $("main").querySelectorAll("[data-go-lesson]").forEach(b => { b.onclick = () => openLesson(b.dataset.goLesson); });
     if ($("hwClsFlt")) {
       $("hwClsFlt").value = clsFlt;
       $("hwClsFlt").onchange = e => { window._hwCls = e.target.value; Views.hw(); };
