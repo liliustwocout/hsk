@@ -4,7 +4,11 @@
   "buildCommand": null,
   "outputDirectory": "public",
   "cleanUrls": true,
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/:slug(lop-hoc|bai-giang|bai-tap|tien-do|lich|hoc-sinh|hoc-phi|tai-khoan|khoa-hoc|de-thi|flashcard|thu-thach|shadowing|nghe-chep|ngu-phap|tap-viet|tro-ly-ai|giao-an|ngan-hang-de)", "destination": "/" },
+    { "source": "/bai-giang/:id", "destination": "/" },
+    { "source": "/quan-tri/:page", "destination": "/" }
+  ],
   "functions": {
     "api/**/*.js": { "maxDuration": 15 }
   },
