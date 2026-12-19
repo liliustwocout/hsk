@@ -66,70 +66,45 @@ function getMenu() {
   return on.filter((it, i) => !it.sec || (on[i + 1] && !on[i + 1].sec)); // bỏ nhóm không còn mục nào
 }
 
-/** Chia menu thành các nhóm cho thanh ngang: "Trang chủ" đứng riêng, mỗi mục "sec" là một nhóm thả xuống. */
-function menuGroups() {
-  const groups = [];
-  let home = null, cur = null;
-  for (const it of getMenu()) {
-    if (it.sec) { cur = { title: it.sec, items: [] }; groups.push(cur); }
-    else if (it.k === "home") home = it;
-    else if (cur) cur.items.push(it);
-  }
-  return { home, groups };
-}
-
 /** Trang bài học là trang con của "Bài giảng" nên menu vẫn sáng ở mục đó. */
 const navTab = () => (curTab === "lesson" ? "lessons" : curTab);
 
+/* Biểu tượng nét mảnh cho từng mục menu (viewBox 24). Mục không có biểu tượng dùng chấm tròn. */
+const NAV_ICON = {
+  home: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+  classes: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5",
+  admCourses: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5",
+  lessons: "M3 5h18v14H3zM10 9.5v5l4.5-2.5z",
+  hw: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
+  prog: "M5 21V10M12 21V4M19 21v-7",
+  cal: "M3 4h18v17H3zM3 9h18M8 2v4M16 2v4",
+  students: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+  admAccounts: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
+  admLog: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+  fees: "M3 7h18v12H3zM3 11h18M7 15h3",
+};
+const navIcon = k => `<svg class="nav-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${NAV_ICON[k] || "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"}"/></svg>`;
+
 function renderNav() {
   const items = getMenu();
-  /* Thanh phẳng cho màn hình nhỏ */
   $("nav").innerHTML = items.map(it =>
     it.sec
       ? `<div class="nav-sec">${esc(it.sec)}</div>`
-      : `<button type="button" data-k="${it.k}" class="${it.k === navTab() ? "on" : ""}">${it.label}</button>`
+      : `<button type="button" data-k="${it.k}" class="${it.k === navTab() ? "on" : ""}"${it.k === navTab() ? ' aria-current="page"' : ""}>${navIcon(it.k)}<span>${it.label}</span></button>`
   ).join("");
   $("nav").querySelectorAll("button").forEach(b => {
     b.onclick = () => goTab(b.dataset.k);
   });
-
-  /* Thanh ngang ở trên cùng cho màn hình rộng */
-  const { home, groups } = menuGroups();
-  const top = $("topNav");
-  if (!top) return;
-  top.innerHTML =
-    (home ? `<button type="button" class="tn-link${navTab() === "home" ? " on" : ""}" data-k="home">${esc(home.label)}</button>` : "") +
-    groups.map((g, i) => {
-      const active = g.items.some(it => it.k === navTab());
-      return `<div class="tn-group${active ? " on" : ""}">
-        <button type="button" class="tn-link tn-trigger" aria-haspopup="true" aria-expanded="false" data-g="${i}">${esc(g.title)}<span class="tn-caret" aria-hidden="true"></span></button>
-        <div class="tn-panel" role="menu">${g.items.map(it => `<button type="button" role="menuitem" class="tn-item${it.k === navTab() ? " on" : ""}" data-k="${it.k}">${it.label}</button>`).join("")}</div>
-      </div>`;
-    }).join("");
-  top.onclick = e => {
-    const item = e.target.closest("[data-k]");
-    if (item) { closeTopMenus(); goTab(item.dataset.k); return; }
-    const trig = e.target.closest(".tn-trigger");
-    if (trig) {
-      const open = trig.getAttribute("aria-expanded") === "true";
-      closeTopMenus();
-      if (!open) trig.setAttribute("aria-expanded", "true");
-    }
-  };
 }
 
-function closeTopMenus() {
-  document.querySelectorAll(".tn-trigger[aria-expanded=true]").forEach(t => t.setAttribute("aria-expanded", "false"));
-}
-document.addEventListener("click", e => { if (!e.target.closest(".tn-group")) closeTopMenus(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeTopMenus(); });
-
-function goTab(k) {
+function goTab(k, opts = {}) {
   stopStudioEngine();
   stopActiveRecording();
   window._hwWriter = null;
   if (examTimer) { clearInterval(examTimer); examTimer = null; activeExam = null; }
   curTab = tabOn(k) ? k : "home";
+  if (!opts.noPush) syncUrl(opts.replace);
+  else syncUrl(true);
   renderNav();
   renderMain();
   window.scrollTo(0, 0);

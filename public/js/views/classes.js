@@ -11,11 +11,11 @@ Object.assign(Views, {
  <h2>Khóa học của tôi</h2>
         ${mine.length ? `
  <div class="course-grid">
-            ${mine.map(c => {
+            ${mine.map((c, i) => {
               const p = studentProgress(store, currentUser.id, c);
               return `
  <article class="course-card">
- <div class="course-top">
+ <div class="course-top course-top--${i % 3}">
  <span class="course-num" aria-hidden="true">${NUM[Number(c.hsk)] || ""}</span>
  <span class="course-state">Đang học</span>
  </div>

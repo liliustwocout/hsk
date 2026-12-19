@@ -55,7 +55,9 @@ async function readBody(req) {
 
 function sendStatic(req, res, pathname, noStore) {
   if (req.method !== "GET" && req.method !== "HEAD") return fail(res, 405, "Phương thức không được hỗ trợ.");
-  const file = path.resolve(PUBLIC, "." + (pathname === "/" ? "/index.html" : pathname));
+  let file = path.resolve(PUBLIC, "." + (pathname === "/" ? "/index.html" : pathname));
+  // Đường dẫn trang (không có đuôi file, vd /bai-giang) trả index.html để trình duyệt tự chọn trang.
+  if (!pathname.includes("\0") && !path.extname(pathname) && !isFile(file)) file = path.join(PUBLIC, "index.html");
   if (pathname.includes("\0") || !inside(PUBLIC, file) || !isFile(file)) {
     res.statusCode = 404;
     res.setHeader("Content-Type", "text/plain; charset=utf-8");

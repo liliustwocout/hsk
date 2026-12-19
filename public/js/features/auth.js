@@ -70,7 +70,8 @@ function enterApp(user) {
   $("hdrEmail").textContent = user.email || "";
   $("hdrInitial").textContent = initialsOf(user.name);
   renderUserMenu();
-  curTab = "home";
+  curTab = resolveRoute();
+  syncUrl(true);
   renderNav();
   renderMain();
   startPolling();
@@ -82,6 +83,7 @@ async function showLandingAsGuest() {
   stopStudioEngine();
   stopActiveRecording();
   currentUser = null;
+  resetToLandingUrl();
   $("appView").style.display = "none";
   $("authView").style.display = "none";
   await pullStore({ force: true });

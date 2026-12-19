@@ -57,6 +57,17 @@ test("không đọc được file ngoài public/", async () => {
   }
 });
 
+test("đường dẫn trang không có đuôi file trả index.html, file thiếu vẫn 404", async () => {
+  const home = await ask("/");
+  for (const p of ["/bai-giang", "/bai-giang/les_abc", "/quan-tri/nhat-ky", "/lich"]) {
+    const r = await ask(p);
+    assert.equal(r.status, 200, p);
+    assert.equal(r.text, home.text, p);
+  }
+  assert.equal((await ask("/js/khong-co.js")).status, 404);
+  assert.equal((await ask("/api/khong-co")).status, 404);
+});
+
 test("địa chỉ sai cú pháp trả 400, server vẫn chạy", async () => {
   assert.equal((await ask("/%E0%A4%A")).status, 400);
   assert.equal((await ask("//")).status < 500, true);

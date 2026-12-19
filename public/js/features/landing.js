@@ -52,8 +52,9 @@ function renderLanding() {
     const micro = trial ? ' itemscope itemtype="https://schema.org/VideoObject"' : "";
     return `
       <article class="lp-lesson${trial ? "" : " is-locked"}" style="--i:${i}"${micro}>
-        <span class="lp-lv">HSK ${esc(l.hsk || 1)}</span>
+        <span class="lp-thumb lp-thumb--${(Number(l.hsk) || 1) % 3}" aria-hidden="true"></span>
         <div>
+          <span class="lp-lv">HSK ${esc(l.hsk || 1)}</span>
           <h4${trial ? ' itemprop="name"' : ""}>${esc(l.title)}</h4>
           <p${trial ? ' itemprop="description"' : ""}>${esc(l.desc || "Bài giảng tiếng Trung HSK chuẩn 3.0 tại stralightvn.")}</p>
         </div>
@@ -87,8 +88,6 @@ function renderLanding() {
       <h4>${esc(c.title)}</h4>
       <p>${esc(c.desc)}</p>
       <div class="lp-words">${(WORDS_TARGET[c.hsk - 1] || 0).toLocaleString("vi-VN")} từ</div>
-      <div class="lp-fee">${priceHtml(c)}</div>
-      ${coursePrice(c).active && coursePrice(c).ends ? `<div class="lp-fee-end">Ưu đãi đến ${esc(coursePrice(c).ends.split("-").reverse().join("/"))}</div>` : ""}
     </article>`).join("");
 
   /* --- ngữ pháp --- */
