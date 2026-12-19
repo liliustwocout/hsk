@@ -67,11 +67,11 @@ async function loadStrokeData(ch) {
 
 function tianzigeSvg() {
   return `<svg class="tz-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-    <line x1="50" y1="0" x2="50" y2="100" stroke="#e9c866" stroke-width="1" stroke-dasharray="3,3"/>
-    <line x1="0" y1="50" x2="100" y2="50" stroke="#e9c866" stroke-width="1" stroke-dasharray="3,3"/>
-    <line x1="0" y1="0" x2="100" y2="100" stroke="#f5e2a3" stroke-width="0.9" stroke-dasharray="3,3"/>
-    <line x1="100" y1="0" x2="0" y2="100" stroke="#f5e2a3" stroke-width="0.9" stroke-dasharray="3,3"/>
-  </svg>`;
+ <line x1="50" y1="0" x2="50" y2="100" stroke="#b7cde2" stroke-width="1" stroke-dasharray="3,3"/>
+ <line x1="0" y1="50" x2="100" y2="50" stroke="#b7cde2" stroke-width="1" stroke-dasharray="3,3"/>
+ <line x1="0" y1="0" x2="100" y2="100" stroke="#cfdeee" stroke-width="0.9" stroke-dasharray="3,3"/>
+ <line x1="100" y1="0" x2="0" y2="100" stroke="#cfdeee" stroke-width="0.9" stroke-dasharray="3,3"/>
+ </svg>`;
 }
 
 let _recState = { key: null, sr: null, mr: null, stream: null, chunks: [] };
@@ -91,7 +91,7 @@ function stopActiveRecording() {
     const btn = $("shRecBtn_" + prevKey);
     if (btn) {
       btn.classList.remove("recording");
-      btn.textContent = "🎤 Ghi âm giọng nói";
+      btn.textContent = "Ghi âm giọng nói";
     }
   }
   _recState = { key: null, sr: null, mr: null, stream: null, chunks: [] };
@@ -102,7 +102,7 @@ async function toggleShadowRecord(key, getTargetText) {
     stopActiveRecording();
     const out = $("shRes_" + key);
     if (out && !out.innerHTML.includes("Độ khớp")) {
-      out.textContent = "⏹ Đã dừng ghi âm. Bạn có thể nghe lại hoặc bấm AI Chấm & Chữa!";
+      out.textContent = "Đã dừng ghi âm. Bạn có thể nghe lại hoặc bấm AI Chấm & Chữa!";
     }
     return;
   }
@@ -126,12 +126,12 @@ async function toggleShadowRecord(key, getTargetText) {
 
     if (target && text) {
       const r = calcZhAccuracy(target, text);
-      const html = `Độ khớp mặt chữ: <b style="color:${r.pct >= 75 ? "var(--green)" : "var(--red)"}">${r.pct}%</b> (${r.match}/${r.total} chữ) — Bấm <b>🤖 AI Chấm & Chữa phát âm</b> để xem phân tích chi tiết!`;
+      const html = `Độ khớp mặt chữ: <b style="color:${r.pct >= 75 ? "var(--green)" : "var(--red)"}">${r.pct}%</b> (${r.match}/${r.total} chữ) — Bấm <b>AI Chấm & Chữa phát âm</b> để xem phân tích chi tiết!`;
       out.innerHTML = html;
       if (key === "quick") window._shQuickRes = html;
       else { window._shResMap = window._shResMap || {}; window._shResMap[key] = html; }
     } else if (text) {
-      const msg = "Đã nhận diện giọng nói! Bấm <b>🤖 AI Chấm & Chữa phát âm</b> để nhận góp ý.";
+      const msg = "Đã nhận diện giọng nói! Bấm <b>AI Chấm & Chữa phát âm</b> để nhận góp ý.";
       out.innerHTML = msg;
       if (key === "quick") window._shQuickRes = msg;
       else { window._shResMap = window._shResMap || {}; window._shResMap[key] = msg; }
@@ -164,7 +164,7 @@ async function toggleShadowRecord(key, getTargetText) {
           }
           const wrap = $("shAudio_" + key);
           if (wrap) {
-            wrap.innerHTML = `<span class="mut" style="font-size:12.5px">▶ Bản ghi của bạn:</span><audio controls src="${url}"></audio>`;
+            wrap.innerHTML = `<span class="mut" style="font-size:12.5px">Bản ghi của bạn:</span><audio controls src="${url}"></audio>`;
           }
         } catch (_) {}
       };
@@ -197,7 +197,7 @@ async function toggleShadowRecord(key, getTargetText) {
       };
       sr.onerror = ev => {
         if (ev && ev.error === "not-allowed") {
-          out.textContent = "⚠️ Trình duyệt đang chặn quyền Micro. Hãy cấp quyền Micro cho trang hoặc gõ câu đã đọc vào ô bên dưới để AI chấm.";
+          out.textContent = "Trình duyệt đang chặn quyền Micro. Hãy cấp quyền Micro cho trang hoặc gõ câu đã đọc vào ô bên dưới để AI chấm.";
         }
       };
       sr.onend = () => {
@@ -214,16 +214,16 @@ async function toggleShadowRecord(key, getTargetText) {
 
   if (srStarted || mrStarted) {
     btn.classList.add("recording");
-    btn.textContent = "⏹ Dừng ghi âm";
+    btn.textContent = "Dừng ghi âm";
     if (audioWrap && !mrStarted) audioWrap.innerHTML = "";
     out.textContent = mrStarted && srStarted
-      ? "🎤 Đang ghi âm & nhận diện tiếng Trung... Hãy đọc to câu mẫu, xong bấm '⏹ Dừng ghi âm'."
+      ? "Đang ghi âm & nhận diện tiếng Trung... Hãy đọc to câu mẫu, xong bấm 'Dừng ghi âm'."
       : mrStarted
-        ? "🎤 Đang ghi âm giọng nói... (Trình duyệt chưa hỗ trợ tự chuyển giọng sang chữ, bạn có thể nghe lại và gõ câu đã đọc để AI chấm)."
-        : "🎤 Đang nghe & chuyển giọng nói tiếng Trung thành chữ... Xong bấm '⏹ Dừng ghi âm'.";
+        ? "Đang ghi âm giọng nói... (Trình duyệt chưa hỗ trợ tự chuyển giọng sang chữ, bạn có thể nghe lại và gõ câu đã đọc để AI chấm)."
+        : "Đang nghe & chuyển giọng nói tiếng Trung thành chữ... Xong bấm 'Dừng ghi âm'.";
   } else {
     _recState = { key: null, sr: null, mr: null, stream: null, chunks: [] };
-    out.textContent = "⚠️ Không mở được Micro (có thể trình duyệt chưa cấp quyền hoặc đang chặn trong khung xem trước). Bạn hãy gõ câu vừa đọc vào ô bên dưới rồi bấm '🤖 AI Chấm & Chữa phát âm' nhé!";
+    out.textContent = "Không mở được Micro (có thể trình duyệt chưa cấp quyền hoặc đang chặn trong khung xem trước). Bạn hãy gõ câu vừa đọc vào ô bên dưới rồi bấm 'AI Chấm & Chữa phát âm' nhé!";
   }
 }
 
@@ -237,7 +237,7 @@ async function runShadowAI(key, item, spoken, btn) {
     return;
   }
   box.style.display = "block";
-  box.textContent = "⏳ AI đang phân tích phát âm, thanh điệu và độ khớp của bạn...";
+  box.textContent = "AI đang phân tích phát âm, thanh điệu và độ khớp của bạn...";
   if (btn) btn.disabled = true;
 
   const sys = "Bạn là giáo viên luyện phát âm tiếng Trung HSK chuyên nghiệp cho người Việt. Chấm ngắn gọn, rõ ràng, khích lệ.";
@@ -250,10 +250,10 @@ async function runShadowAI(key, item, spoken, btn) {
   if (!textOut) {
     if (target) {
       const r = calcZhAccuracy(target, cleanSpoken);
-      textOut = `📊 Chấm nhanh (chế độ ngoại tuyến): ${r.pct}/100 điểm\n• Câu mẫu: ${target}${item.py ? ` (${item.py})` : ""}\n• Câu bạn đọc: ${cleanSpoken}\n• Chữ cần luyện lại: ${r.missed.length ? r.missed.join("、") : "Tuyệt vời, bạn đọc khớp toàn bộ câu!"}\n• Mẹo: Hãy chuyển tốc độ sang 0.7x để nghe rõ thanh điệu rồi đọc lại.`;
+      textOut = `Chấm nhanh (chế độ ngoại tuyến): ${r.pct}/100 điểm\n• Câu mẫu: ${target}${item.py ? ` (${item.py})` : ""}\n• Câu bạn đọc: ${cleanSpoken}\n• Chữ cần luyện lại: ${r.missed.length ? r.missed.join("、") : "Tuyệt vời, bạn đọc khớp toàn bộ câu!"}\n• Mẹo: Hãy chuyển tốc độ sang 0.7x để nghe rõ thanh điệu rồi đọc lại.`;
     } else {
       const zhCount = (cleanSpoken.match(/[\u4e00-\u9fff]/g) || []).length;
-      textOut = `📊 Đánh giá nhanh (chế độ ngoại tuyến)\n• Câu bạn nói: ${cleanSpoken}\n• Số chữ Hán ghi nhận: ${zhCount} chữ.\n• Gợi ý: Bạn có thể nhập thêm câu mẫu trong video vào ô "Câu mẫu/phụ đề" ở trên để hệ thống đối chiếu % chính xác từng chữ.`;
+      textOut = `Đánh giá nhanh (chế độ ngoại tuyến)\n• Câu bạn nói: ${cleanSpoken}\n• Số chữ Hán ghi nhận: ${zhCount} chữ.\n• Gợi ý: Bạn có thể nhập thêm câu mẫu trong video vào ô "Câu mẫu/phụ đề" ở trên để hệ thống đối chiếu % chính xác từng chữ.`;
     }
   }
   box.textContent = textOut;

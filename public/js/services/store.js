@@ -7,20 +7,23 @@
  */
 
 const SYNC_COLS = [
-  "classes", "fees", "lessons", "hw", "submissions", "vocab", "exams", "examResults",
-  "grammar", "shadow", "dictation", "dictationResults", "bank", "cal", "plans",
+ "courses", "classes", "fees", "lessons", "hw", "submissions", "vocab", "exams", "examResults",
+ "grammar", "shadow", "dictation", "dictationResults", "bank", "cal", "plans", "lessonProgress",
 ];
 
 const emptyStore = () => ({
-  accounts: [], classes: [], _classesInit: false, fees: [],
+  accounts: [], courses: [], classes: [], _classesInit: false, fees: [],
   bankInfo: { bank: "", accNo: "", accName: "" },
   lessons: [], hw: [], submissions: [], vocab: [], exams: [], examResults: [], grammar: [],
-  shadow: [], dictation: [], dictationResults: [], studioProgress: {}, bank: [], cal: [], plans: [],
+  shadow: [], dictation: [], dictationResults: [], studioProgress: {}, bank: [], cal: [], plans: [], lessonProgress: [],
   progress: { l1: 0, l2: 0, l3: 0, l4: 0, l5: 0, l6: 0 },
-  meta: { studentCount: 0, vocabCount: 0 },
+  meta: { studentCount: 0, vocabCount: 0, features: [] },
 });
 
 let store = emptyStore();
+
+/** Phần ngoài giai đoạn 1 có đang bật không (máy chủ quyết định qua biến FEATURES). */
+const hasFeature = name => ((store.meta && store.meta.features) || []).includes(name);
 
 const Sync = {
   status: "loading", // loading | ok | saving | error
@@ -62,10 +65,10 @@ function setSyncStatus(status, detail) {
 
 function updateCloudPillUI() {
   const map = {
-    loading: ["loading", "☁️ Đang kết nối…", "Đang tải dữ liệu từ máy chủ…"],
-    ok: ["ok", "☁️ Đã đồng bộ", "Dữ liệu đang dùng chung trên mọi máy và điện thoại. Bấm để làm mới."],
-    saving: ["loading", "☁️ Đang lưu…", "Đang gửi thay đổi lên máy chủ…"],
-    error: ["err", "⚠️ Mất kết nối", Sync.detail || "Không kết nối được máy chủ. Bấm để thử lại."],
+    loading: ["loading", "Đang kết nối…", "Đang tải dữ liệu từ máy chủ…"],
+    ok: ["ok", "Đã đồng bộ", "Dữ liệu đang dùng chung trên mọi máy và điện thoại. Bấm để làm mới."],
+    saving: ["loading", "Đang lưu…", "Đang gửi thay đổi lên máy chủ…"],
+    error: ["err", "Mất kết nối", Sync.detail || "Không kết nối được máy chủ. Bấm để thử lại."],
   };
   const [cls, label, title] = map[Sync.status] || map.loading;
   for (const id of ["pubCloudBtn", "appCloudBtn"]) {
@@ -87,6 +90,7 @@ function applyServerStore(data) {
   for (const c of SYNC_COLS) if (!Array.isArray(store[c])) store[c] = [];
   if (!store.studioProgress || typeof store.studioProgress !== "object") store.studioProgress = {};
   captureBaseline();
+  applyCourses(store.courses);
   if (currentUser) {
     const fresh = store.accounts.find(a => a.id === currentUser.id);
     if (fresh) {
@@ -104,6 +108,8 @@ async function pullStore(opt = {}) {
   if (!opt.force && (Sync.timer || Sync.inflight)) return false;
   try {
     const data = await Api.loadStore();
+    // Trong lúc chờ tải, người dùng có thể vừa sửa gì đó: giữ bản sửa, lần sau tải lại.
+    if (!opt.force && (Sync.timer || Sync.inflight)) return false;
     const sig = JSON.stringify(data);
     const changed = sig !== Sync.lastSig;
     Sync.lastSig = sig;
@@ -174,7 +180,7 @@ function computeChanges() {
 
   let settings = null;
   const settingsJson = JSON.stringify(settingsOf(store));
-  if (currentUser && currentUser.role === "teacher" && settingsJson !== Sync.baseSettings) { settings = settingsOf(store); count++; }
+  if (currentUser && (currentUser.role === "teacher" || currentUser.role === "admin") && settingsJson !== Sync.baseSettings) { settings = settingsOf(store); count++; }
 
   return { count, payload: { upserts, deletes, progress, settings }, next: { cols: nb, nextProg, settingsJson } };
 }

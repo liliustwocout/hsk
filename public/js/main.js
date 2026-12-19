@@ -22,6 +22,7 @@ async function boot() {
   } else {
     renderLanding();
     $("landingView").style.display = "block";
+    LandingFx.start();
   }
 }
 

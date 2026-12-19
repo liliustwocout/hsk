@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import crypto from "node:crypto";
+import { call } from "./helpers.js";
 
 // Mọi bí mật trong test đều sinh ngẫu nhiên mỗi lần chạy – không có giá trị cố định nào trong mã nguồn.
 const rnd = (n = 8) => crypto.randomBytes(n).toString("hex");
@@ -12,6 +13,9 @@ const TEACHER_CODE = rnd(4);
 process.env.DATA_BACKEND = "memory";
 process.env.JWT_SECRET = rnd(32);
 process.env.TEACHER_REG_CODE = TEACHER_CODE;
+const ADMIN_CODE = rnd(4);
+process.env.ADMIN_REG_CODE = ADMIN_CODE;
+process.env.FEATURES = "all"; // các phần ngoài giai đoạn 1 vẫn phải chạy đúng khi bật lại
 process.env.SEED_DEMO = "1";
 process.env.SEED_DEMO_PASSWORD = rnd(6);
 
@@ -24,24 +28,10 @@ const H = {
   store: await load("../api/store.js"),
   students: await load("../api/students/index.js"),
   password: await load("../api/students/password.js"),
+  changePw: await load("../api/auth/password.js"),
   consult: await load("../api/consult.js"),
+  admin: await load("../api/admin.js"),
 };
-
-async function call(handler, { method = "GET", body, cookie, origin } = {}) {
-  const req = { method, body, query: {}, headers: { host: "localhost", ...(cookie ? { cookie } : {}), ...(origin ? { origin } : {}) } };
-  const headers = {};
-  let resolve;
-  const done = new Promise(r => (resolve = r));
-  const res = {
-    statusCode: 200, writableEnded: false,
-    setHeader: (k, v) => { headers[k.toLowerCase()] = v; },
-    end(txt) { this.writableEnded = true; resolve(txt); },
-  };
-  await handler(req, res);
-  const text = await Promise.race([done, new Promise(r => setTimeout(() => r(""), 50))]);
-  const setCookie = headers["set-cookie"];
-  return { status: res.statusCode, json: text ? JSON.parse(text) : null, cookie: setCookie ? setCookie.split(";")[0] : null, raw: text };
-}
 
 let teacher, student, other;
 
@@ -135,6 +125,9 @@ test("giảng viên tạo học phí; học sinh chỉ thấy học phí của m
 test("học sinh không sửa được học phí/bài giảng, nhưng nộp bài của mình được", async () => {
   let r = await call(H.store, { method: "POST", cookie: student.cookie, body: { upserts: { fees: [{ id: "fee_a", studentId: student.id, status: "paid" }], lessons: [{ id: "les_x", title: "hack" }] } } });
   assert.equal(r.json.rejected.length, 2);
+  // phải ở trong lớp được giao bài thì mới nộp được
+  r = await call(H.store, { method: "POST", cookie: teacher.cookie, body: { upserts: { accounts: [{ id: student.id, classIds: ["cls_hsk1_a"] }] } } });
+  assert.deepEqual(r.json.rejected, []);
   r = await call(H.store, { method: "POST", cookie: student.cookie, body: { upserts: { submissions: [{ id: "sub1", hwId: "hw_1", studentId: student.id, note: "xong" }] } } });
   assert.deepEqual(r.json.rejected, []);
   // giả mạo bài nộp của người khác
@@ -182,4 +175,62 @@ test("giảng viên xoá học sinh; xoá giảng viên/chính mình bị từ c
   let r = await call(H.store, { method: "POST", cookie: teacher.cookie, body: { deletes: { accounts: [other.id, teacher.id] } } });
   assert.equal(r.json.rejected.length, 1);
   assert.equal((await call(H.me, { cookie: other.cookie })).json.user, null);
+});
+
+test("tự đổi mật khẩu: cần mật khẩu hiện tại đúng, mật khẩu mới đủ dài", async () => {
+  const email = "doi-mk-" + rnd(3) + "@x.vn";
+  const reg = await call(H.register, { method: "POST", body: { name: "Đổi MK", email, password: PW, role: "student" } });
+  assert.equal(reg.status, 201);
+  const cookie = reg.cookie;
+  assert.equal((await call(H.changePw, { method: "POST", body: { currentPassword: PW, newPassword: PW_NEW } })).status, 401);
+  assert.equal((await call(H.changePw, { method: "POST", cookie, body: { currentPassword: PW_WRONG, newPassword: PW_NEW } })).status, 403);
+  assert.equal((await call(H.changePw, { method: "POST", cookie, body: { currentPassword: PW, newPassword: PW_SHORT } })).status, 400);
+  assert.equal((await call(H.changePw, { method: "POST", cookie, body: { currentPassword: PW, newPassword: PW_NEW } })).status, 200);
+  assert.equal((await call(H.login, { method: "POST", body: { email, password: PW } })).status, 401);
+  assert.equal((await call(H.login, { method: "POST", body: { email, password: PW_NEW } })).status, 200);
+});
+
+test("admin: đăng ký bằng mã admin, CRUD tài khoản, khóa học, nhật ký; giảng viên/học sinh bị chặn", async () => {
+  const reg = await call(H.register, { method: "POST", body: { name: "Quản Trị", email: "admin@x.vn", password: PW, role: "teacher", teacherCode: ADMIN_CODE } });
+  assert.equal(reg.status, 201);
+  assert.equal(reg.json.user.role, "admin");
+  const ac = reg.cookie;
+
+  // chỉ admin vào được /api/admin
+  const tchr = await call(H.login, { method: "POST", body: { email: "lan@x.vn", password: PW_TEACHER } });
+  assert.equal((await call(H.admin, { cookie: tchr.cookie })).status, 403);
+  assert.equal((await call(H.admin, {})).status, 401);
+
+  // tạo tài khoản mọi vai trò
+  let r = await call(H.admin, { method: "POST", cookie: ac, body: { action: "create", name: "GV Mới", email: "gvmoi@x.vn", role: "teacher" } });
+  assert.equal(r.status, 201);
+  assert.ok(r.json.password && r.json.account.role === "teacher");
+  const newId = r.json.account.id;
+  // sửa vai trò, email trùng bị chặn, không tự hạ quyền
+  r = await call(H.admin, { method: "POST", cookie: ac, body: { action: "update", id: newId, role: "student", name: "HS Mới" } });
+  assert.equal(r.json.account.role, "student");
+  assert.equal((await call(H.admin, { method: "POST", cookie: ac, body: { action: "update", id: newId, email: "admin@x.vn" } })).status, 409);
+  assert.equal((await call(H.admin, { method: "POST", cookie: ac, body: { action: "update", id: reg.json.user.id, role: "teacher" } })).status, 400);
+  assert.equal((await call(H.admin, { method: "POST", cookie: ac, body: { action: "resetPassword", id: newId, password: PW_NEW } })).status, 200);
+  assert.equal((await call(H.login, { method: "POST", body: { email: "gvmoi@x.vn", password: PW_NEW } })).status, 200);
+  assert.equal((await call(H.admin, { method: "POST", cookie: ac, body: { action: "delete", id: reg.json.user.id } })).status, 400);
+  assert.equal((await call(H.admin, { method: "POST", cookie: ac, body: { action: "delete", id: newId } })).status, 200);
+
+  // khóa học: ai cũng đọc; giảng viên sửa được nội dung nhưng giá chỉ admin đổi được
+  const pub = await call(H.store, {});
+  assert.equal(pub.json.courses.length, 6);
+  const course = { ...pub.json.courses[0], fee: "1.234.000đ" };
+  const asTeacher = await call(H.store, { method: "POST", cookie: tchr.cookie, body: { upserts: { courses: [course] } } });
+  assert.equal(asTeacher.json.rejected.length, 0);
+  assert.equal((await call(H.store, {})).json.courses.find(c => c.id === course.id).fee, pub.json.courses[0].fee);
+  const asAdmin = await call(H.store, { method: "POST", cookie: ac, body: { upserts: { courses: [course] } } });
+  assert.equal(asAdmin.json.rejected.length, 0);
+  assert.equal((await call(H.store, {})).json.courses.find(c => c.id === course.id).fee, "1.234.000đ");
+
+  // nhật ký
+  const log = await call(H.admin, { cookie: ac });
+  const acts = log.json.audit.map(x => x.action);
+  for (const a of ["register", "create_account", "update_account", "reset_password", "delete_account", "save"]) assert.ok(acts.includes(a), a);
+  // admin cũng đọc/ghi dữ liệu như giảng viên
+  assert.equal((await call(H.store, { cookie: ac })).json.accounts.length > 1, true);
 });

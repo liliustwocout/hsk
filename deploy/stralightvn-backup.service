@@ -1,0 +1,10 @@
+# /etc/systemd/system/stralightvn-backup.service
+[Unit]
+Description=Sao luu co so du lieu stralightvn
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/stralightvn/backup.env
+ExecStart=/bin/bash /opt/stralightvn/chinhthuc/deploy/backup.sh

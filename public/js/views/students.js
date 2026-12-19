@@ -6,54 +6,54 @@ Object.assign(Views, {
     const clsFlt = (window._stuCls === "__none__" || normClassFilter(window._stuCls) === window._stuCls) ? (window._stuCls || "all") : "all";
 
     $("main").innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-        <h2 style="margin:0">👥 Quản lý học sinh</h2>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn ghost sm" id="stuExpJson" type="button">⬇ Xuất dữ liệu (.JSON)</button>
-          <label class="btn ghost sm" style="margin:0;cursor:pointer">⬆ Nhập dữ liệu<input type="file" id="stuImpJson" accept=".json" style="display:none"></label>
-        </div>
-      </div>
-      <div class="seo-note" style="margin-bottom:12px">
-        ${"☁️ <b>Đã bật đồng bộ Cloud:</b> Tài khoản học sinh bạn tạo sẽ đồng bộ ngay lập tức và đăng nhập được trên <b>mọi hồ sơ trình duyệt, máy tính và điện thoại</b>."}
-      </div>
-      <div class="card">
-        <strong style="display:block;margin-bottom:8px">＋ Tạo tài khoản học sinh mới</strong>
-        <div class="row">
-          <div><label>Họ và tên *</label><input id="sName" placeholder="Nguyễn Văn B"></div>
-          <div><label>Email đăng nhập *</label><input id="sEmail" type="email" placeholder="ten@example.com"></div>
-          <div>
-            <label>Mật khẩu (tối thiểu 6 ký tự)</label>
-            <div style="display:flex;gap:5px">
-              <div class="pw-wrap" style="flex:1">
-                <input id="sPass" type="text" placeholder="Để trống = tự tạo ngẫu nhiên">
-                <button type="button" class="pw-eye" id="sPassEye" title="Hiện/ẩn mật khẩu">🙈</button>
-              </div>
-              <button class="btn ghost sm" id="sPassGen" type="button" title="Tạo mật khẩu ngẫu nhiên">🎲</button>
-            </div>
-          </div>
-          <div><label>Trình độ</label>${hskSel("sHsk", false)}</div>
-          <div><label>Xếp vào lớp</label>${classSel("sCls", true, "Chưa xếp lớp")}</div>
-          <div><label>Ghi chú</label><input id="sNote" placeholder="vd: SĐT / ghi chú"></div>
-        </div>
-        <button class="btn" id="sAdd" type="button">＋ Tạo tài khoản học sinh</button>
-      </div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+ <h2 style="margin:0">Quản lý học sinh</h2>
+ <div style="display:flex;gap:6px;flex-wrap:wrap">
+ <button class="btn ghost sm" id="stuExpJson" type="button">Xuất dữ liệu (.JSON)</button>
+ <label class="btn ghost sm" style="margin:0;cursor:pointer">Nhập dữ liệu<input type="file" id="stuImpJson" accept=".json" style="display:none"></label>
+ </div>
+ </div>
+ <div class="seo-note" style="margin-bottom:12px">
+        ${"<b>Đã bật đồng bộ Cloud:</b> Tài khoản học sinh bạn tạo sẽ đồng bộ ngay lập tức và đăng nhập được trên <b>mọi hồ sơ trình duyệt, máy tính và điện thoại</b>."}
+ </div>
+ <div class="card">
+ <strong style="display:block;margin-bottom:8px">＋ Tạo tài khoản học sinh mới</strong>
+ <div class="row">
+ <div><label>Họ và tên *</label><input id="sName" placeholder="Nguyễn Văn B"></div>
+ <div><label>Email đăng nhập *</label><input id="sEmail" type="email" placeholder="ten@example.com"></div>
+ <div>
+ <label>Mật khẩu (tối thiểu 6 ký tự)</label>
+ <div style="display:flex;gap:5px">
+ <div class="pw-wrap" style="flex:1">
+ <input id="sPass" type="text" placeholder="Để trống = tự tạo ngẫu nhiên">
+ <button type="button" class="pw-eye" id="sPassEye" title="Hiện hoặc ẩn mật khẩu">Hiện</button>
+ </div>
+ <button class="btn ghost sm" id="sPassGen" type="button" title="Tạo mật khẩu ngẫu nhiên">Ngẫu nhiên</button>
+ </div>
+ </div>
+ <div><label>Trình độ</label>${hskSel("sHsk", false)}</div>
+ <div><label>Xếp vào lớp</label>${classSel("sCls", true, "Chưa xếp lớp")}</div>
+ <div><label>Ghi chú</label><input id="sNote" placeholder="vd: SĐT / ghi chú"></div>
+ </div>
+ <button class="btn" id="sAdd" type="button">＋ Tạo tài khoản học sinh</button>
+ </div>
 
-      <div class="card">
-        <div class="row">
-          <div><label>Tìm kiếm tên / email</label><input id="sSearch" value="${esc(window._stuQ || "")}" placeholder="Nhập tên hoặc email..."></div>
-          <div>
-            <label>Lọc theo lớp học</label>
-            <select id="sClsFlt">
-              <option value="all">Tất cả lớp</option>
-              <option value="__none__">Chưa xếp lớp</option>
-              ${store.classes.map(c => `<option value="${esc(c.id)}">🏫 ${esc(c.name)}</option>`).join("")}
-            </select>
-          </div>
-          <div><label>Lọc trình độ</label>${hskSel("sFlt", true)}</div>
-        </div>
-        <div id="stuListWrap"></div>
-      </div>
-    `;
+ <div class="card">
+ <div class="row">
+ <div><label>Tìm kiếm tên / email</label><input id="sSearch" value="${esc(window._stuQ || "")}" placeholder="Nhập tên hoặc email..."></div>
+ <div>
+ <label>Lọc theo lớp học</label>
+ <select id="sClsFlt">
+ <option value="all">Tất cả lớp</option>
+ <option value="__none__">Chưa xếp lớp</option>
+              ${store.classes.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}
+ </select>
+ </div>
+ <div><label>Lọc trình độ</label>${hskSel("sFlt", true)}</div>
+ </div>
+ <div id="stuListWrap"></div>
+ </div>
+ `;
 
     const renderStuList = () => {
       const q = (window._stuQ || "").toLowerCase();
@@ -70,24 +70,24 @@ Object.assign(Views, {
       });
       $("stuListWrap").innerHTML = list.map(s => {
         const sClasses = getUserClassIds(s).map(getClassById).filter(Boolean);
-        const sUnk = Array.isArray(s.unlockedHsk) ? s.unlockedHsk.map(Number) : [];
+        const sUnk = hasFeature("fees") && Array.isArray(s.unlockedHsk) ? s.unlockedHsk.map(Number) : [];
         return `
-          <div class="item">
-            <div>
-              <b>${esc(s.name)}</b> <span class="tag">HSK ${esc(s.hsk || 1)}</span>
-              <div style="margin-top:4px">
-                ${sClasses.length ? sClasses.map(c => `<span class="tag cls-tag" style="margin:0 4px 2px 0">🏫 ${esc(c.name)}</span>`).join("") : '<span class="tag cls-all">Chưa xếp lớp</span>'}
-                ${sUnk.map(lv => `<span class="tag paid" style="margin:0 4px 2px 0">🔓 HSK ${lv}</span>`).join("")}
-              </div>
-              <div class="mut">${esc(s.email)} · ${esc(s.note || "Chưa có ghi chú")}</div>
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button class="btn ghost sm" data-pw="${esc(s.id)}" type="button">🔑 MK / Gửi HS</button>
-              <button class="btn ghost sm" data-cls="${esc(s.id)}" type="button">🏫 Xếp lớp</button>
-              <button class="btn ghost sm" data-unk="${esc(s.id)}" type="button">🔓 Mở khóa</button>
-              <button class="btn danger sm" data-del="${esc(s.id)}" type="button">Xóa</button>
-            </div>
-          </div>`;
+ <div class="item">
+ <div>
+ <b>${esc(s.name)}</b> <span class="tag">HSK ${esc(s.hsk || 1)}</span>
+ <div style="margin-top:4px">
+                ${sClasses.length ? sClasses.map(c => `<span class="tag cls-tag" style="margin:0 4px 2px 0">${esc(c.name)}</span>`).join("") : '<span class="tag cls-all">Chưa xếp lớp</span>'}
+                ${sUnk.map(lv => `<span class="tag paid" style="margin:0 4px 2px 0">HSK ${lv}</span>`).join("")}
+ </div>
+ <div class="mut">${esc(s.email)} · ${esc(s.note || "Chưa có ghi chú")}</div>
+ </div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap">
+ <button class="btn ghost sm" data-pw="${esc(s.id)}" type="button">MK / Gửi HS</button>
+ <button class="btn ghost sm" data-cls="${esc(s.id)}" type="button">Xếp lớp</button>
+ ${hasFeature("fees") ? `<button class="btn ghost sm" data-unk="${esc(s.id)}" type="button">Mở khóa</button>` : ""}
+ <button class="btn danger sm" data-del="${esc(s.id)}" type="button">Xóa</button>
+ </div>
+ </div>`;
       }).join("") || '<div class="mut">Không tìm thấy học sinh nào.</div>';
       $("stuListWrap").querySelectorAll("[data-pw]").forEach(b => {
         b.onclick = () => openResetPasswordModal(b.dataset.pw, renderStuList);
@@ -100,6 +100,8 @@ Object.assign(Views, {
       });
       $("stuListWrap").querySelectorAll("[data-del]").forEach(b => {
         b.onclick = () => {
+          const stu = store.accounts.find(a => a.id === b.dataset.del);
+          if (!stu || !confirm(`Xóa tài khoản học sinh "${stu.name}" (${stu.email})? Không thể hoàn tác.`)) return;
           store.accounts = store.accounts.filter(a => a.id !== b.dataset.del);
           saveStore();
           toast("Đã xóa học sinh.");
@@ -112,7 +114,7 @@ Object.assign(Views, {
     $("sPassGen").onclick = () => {
       $("sPass").value = genTempPass(8);
       $("sPass").type = "text";
-      $("sPassEye").textContent = "🙈";
+      $("sPassEye").textContent = "Ẩn";
     };
     $("stuExpJson").onclick = exportAllDataJson;
     $("stuImpJson").onchange = e => {

@@ -1,250 +1,225 @@
-/* Trang: lessons */
+/* Trang: lessons (danh sách bài giảng) và lesson (trang một bài học) */
+
+const VIDEO_TAG = {
+  youtube: '<span class="tag" style="background:var(--red-bg);color:var(--red)">YouTube</span>',
+  drive: '<span class="tag cls-tag">Google Drive</span>',
+  direct: '<span class="tag cls-tag">Video trực tiếp</span>',
+};
+const videoTag = l => VIDEO_TAG[videoKind(l.link)] || (l.idbKey ? '<span class="tag unpaid">Video chỉ có trên máy đã tải lên</span>' : '<span class="tag cls-all">Chưa có video</span>');
+
+const isLessonDone = id => store.lessonProgress.some(p => p.userId === currentUser.id && p.lessonId === id && p.done);
+
+function setLessonDone(lessonId, done) {
+  const id = `${currentUser.id}::${lessonId}`;
+  const row = store.lessonProgress.find(p => p.id === id);
+  if (row) row.done = done;
+  else store.lessonProgress.push({ id, userId: currentUser.id, lessonId, done });
+  saveStore();
+}
+
+function openLesson(id) {
+  window._lessonId = id;
+  goTab("lesson");
+}
+
+/** Form thêm / sửa bài giảng. lesson = null → thêm mới. */
+function openLessonForm(lesson, preset = {}) {
+  if (!store.courses.length) { toast("Hãy tạo khóa học trước."); return; }
+  const cur = lesson || { classId: preset.classId || "" };
+  const courseId = lesson ? courseIdOf(lesson) : preset.courseId || sortedCourses()[0].id;
+  openModal(lesson ? "Sửa bài giảng" : "Thêm bài giảng", `
+ <form id="lfForm">
+ <label for="lfTitle">Tên bài giảng *</label><input id="lfTitle" value="${esc(cur.title || "")}" placeholder="vd: Bài 1 – Thanh điệu và Pinyin">
+ <div class="row" style="margin-top:10px">
+ <div><label for="lfCourse">Khóa học *</label>${courseSel("lfCourse", courseId)}</div>
+ <div><label for="lfCls">Dành cho</label><select id="lfCls"></select></div>
+ <div><label for="lfOrder">Thứ tự trong khóa</label><input id="lfOrder" type="number" min="1" value="${esc(cur.order ?? "")}" placeholder="Tự xếp cuối"></div>
+ </div>
+ <label for="lfLink">Link video YouTube hoặc Google Drive</label>
+ <input id="lfLink" value="${esc(cur.link || "")}" placeholder="https://www.youtube.com/watch?v=... hoặc https://drive.google.com/file/d/...">
+ <div class="mut" id="lfLinkInfo" style="margin-top:4px" aria-live="polite"></div>
+ <label for="lfDesc" style="margin-top:10px">Nội dung, ghi chú của bài</label>
+ <textarea id="lfDesc" rows="3" placeholder="Nội dung chính, từ vựng, việc cần chuẩn bị...">${esc(cur.desc || "")}</textarea>
+ <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer"><input type="checkbox" id="lfTrial" style="width:auto" ${getLessonTrialFlag(cur) ? "checked" : ""}> Bài học thử: ai cũng xem được, kể cả khách (mỗi cấp HSK một bài)</label>
+ <div id="lfErr" class="auth-err"></div>
+ <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+ <button class="btn ghost sm" type="button" id="lfCancel">Hủy</button>
+ <button class="btn sm" type="submit">${lesson ? "Lưu thay đổi" : "Thêm bài giảng"}</button>
+ </div>
+ </form>`);
+
+  const fillClasses = selected => {
+    const list = store.classes.filter(c => courseIdOf(c) === $("lfCourse").value);
+    $("lfCls").innerHTML = `<option value="">Cả khóa (mọi lớp của khóa)</option>` + list.map(c => `<option value="${esc(c.id)}">Chỉ ${esc(c.name)}</option>`).join("");
+    // Bài riêng của lớp đã xóa: giữ nguyên, không tự mở ra cho cả khóa.
+    if (classGone(selected)) $("lfCls").innerHTML += `<option value="${esc(selected)}">Lớp đã xóa (học sinh không thấy)</option>`;
+    $("lfCls").value = selected && [...$("lfCls").options].some(o => o.value === selected) ? selected : "";
+  };
+  fillClasses(cur.classId);
+  $("lfCourse").onchange = () => fillClasses($("lfCls").value);
+
+  const linkOk = () => {
+    const link = $("lfLink").value.trim(), kind = videoKind(link);
+    $("lfLinkInfo").textContent = !link ? "Có thể để trống và thêm video sau."
+      : kind === "youtube" ? "Video YouTube. Học sinh xem ngay trong trang bài học."
+      : kind === "drive" ? "Video Google Drive. Nhớ cấp quyền xem cho học sinh trong Drive."
+      : kind === "direct" ? "File video trực tiếp."
+      : "Link này chưa dùng được. Hãy dán link một video YouTube hoặc một file video trên Google Drive (không phải link thư mục hay danh sách phát).";
+    return !link || Boolean(kind);
+  };
+  $("lfLink").oninput = linkOk;
+  linkOk();
+
+  $("lfCancel").onclick = closeModal;
+  $("lfForm").onsubmit = e => {
+    e.preventDefault();
+    const title = $("lfTitle").value.trim();
+    if (!title) { setAuthErr("lfErr", "Hãy nhập tên bài giảng."); return; }
+    if (!linkOk()) { setAuthErr("lfErr", "Link video chưa đúng."); return; }
+    const course = getCourse($("lfCourse").value);
+    if (!course) { setAuthErr("lfErr", "Khóa học này vừa bị xóa, hãy chọn khóa khác."); return; }
+    const link = $("lfLink").value.trim();
+    const siblings = store.lessons.filter(l => courseIdOf(l) === course.id && (!lesson || l.id !== lesson.id));
+    const order = Number($("lfOrder").value) || Math.max(0, ...siblings.map(l => Number(l.order) || 0)) + 1;
+    const fields = { title, courseId: course.id, hsk: Number(course.hsk), classId: $("lfCls").value, order, link, desc: $("lfDesc").value.trim() };
+    const trial = $("lfTrial").checked;
+
+    // Lấy lại bản ghi theo id: dữ liệu có thể vừa được làm mới từ máy chủ trong lúc mở form.
+    let target = lesson && store.lessons.find(l => l.id === lesson.id);
+    if (lesson && !target) { closeModal(); toast("Bài giảng này vừa bị xóa."); renderMain(); return; }
+    if (target) {
+      if (link !== (target.link || "")) Object.assign(target, { idbKey: "", fileName: "", fileSize: 0, videoType: "" });
+      Object.assign(target, fields);
+    } else {
+      target = { id: genId(), isTrial: false, isPublic: false, seoSlug: slugifyVi(title), createdAt: Date.now(), ...fields };
+      store.lessons.unshift(target);
+    }
+    if (trial) setSingleTrialLesson(target.id);
+    else { target.isTrial = false; target.isPublic = false; saveStore(); }
+    closeModal();
+    toast(lesson ? "Đã lưu bài giảng." : "Đã thêm bài giảng.");
+    renderMain();
+  };
+}
+
+function deleteLesson(id) {
+  const l = store.lessons.find(x => x.id === id);
+  if (!l || !confirm(`Xóa bài giảng "${l.title}"? Học sinh sẽ không xem được nữa.`)) return false;
+  if (l.idbKey) idbDelVideo(l.idbKey);
+  store.lessons = store.lessons.filter(x => x.id !== id);
+  saveStore();
+  toast("Đã xóa bài giảng.");
+  return true;
+}
+
+const emptyClassNote = () => `
+ <div class="card">
+ <b>Bạn chưa được xếp vào lớp nào.</b>
+ <div class="mut" style="margin-top:6px">Giảng viên sẽ xếp bạn vào lớp. Sau đó bài giảng và bài tập của lớp tự hiện ở đây. Trong lúc chờ, bạn xem được các bài học thử.</div>
+ </div>`;
+
 Object.assign(Views, {
   lessons() {
     const teacher = isTeacher();
-    const lv = Number(window._lesLv || 0);
-    const clsFlt = normClassFilter(window._lesCls || "all");
-    const preCls = window._lesPreCls !== undefined ? window._lesPreCls : (clsFlt !== "all" && clsFlt !== "__global__" ? clsFlt : "");
-    window._lesPreCls = undefined;
-    const list = store.lessons.filter(x => (!lv || Number(x.hsk) === lv) && canViewByClass(x.classId, clsFlt));
-    const trialCount = store.lessons.filter(x => getLessonTrialFlag(x)).length;
+    const cls = getClassById(window._lesCls);
+    const courseFlt = cls ? courseIdOf(cls) : getCourse(window._lesCourse) ? window._lesCourse : "";
+    const list = store.lessons.filter(l => (cls ? lessonInClass(l, cls) : !courseFlt || courseIdOf(l) === courseFlt));
 
-    $("main").innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-        <h2 style="margin:0">🎬 Bài giảng online HSK 1–6</h2>
-        ${teacher ? `<button class="btn ghost sm" id="seoHelpBtn" type="button">🚀 SEO Google &amp; Sitemap (${trialCount} bài học thử)</button>` : ""}
-      </div>
-      ${!teacher ? `
-        <div class="seo-note" style="margin-bottom:12px">
-          🎁 Mỗi khóa học chỉ mở <b>học thử miễn phí 1 bài duy nhất</b>. Các bài có nhãn <b>🔒 Khóa học</b> sẽ tự động mở khi khoản học phí khóa/lớp đó được giảng viên xác nhận <b>Đã thu</b>.
-        </div>
-      ` : ""}
-      ${teacher ? `
-        <div class="card">
-          <strong style="display:block;margin-bottom:8px">＋ Đăng bài giảng mới (hỗ trợ video trực tiếp &amp; khóa thu phí)</strong>
-          <div class="row">
-            <div><label>Tên bài giảng *</label><input id="lTitle" placeholder="vd: Bài giảng HSK 1 – Thanh điệu & Pinyin"></div>
-            <div><label>Áp dụng cho lớp</label>${classSel("lCls", true)}</div>
-            <div><label>Trình độ</label>${hskSel("lHsk", false)}</div>
-            <div>
-              <label>Nguồn video</label>
-              <select id="lSrcType">
-                <option value="youtube">▶ Link YouTube / Web</option>
-                <option value="direct">🌐 Link file video trực tiếp (.mp4/.webm)</option>
-                <option value="upload">📤 Tải file video từ máy (lưu thử trên máy này)</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="lLinkWrap" style="margin-bottom:8px">
-            <label id="lLinkLabel">Link video YouTube hoặc tài liệu</label>
-            <input id="lLink" placeholder="https://www.youtube.com/watch?v=... hoặc https://.../bai-giang-hsk1.mp4">
-          </div>
-
-          <div id="lUploadWrap" style="display:none;margin-bottom:8px">
-            <label>Chọn file video MP4 / WebM từ máy tính hoặc điện thoại</label>
-            <input id="lFile" type="file" accept="video/mp4,video/webm,video/ogg,video/*">
-            <div id="lFileInfo" class="mut" style="margin-top:4px"></div>
-            <div class="seo-note">
-              ⚠️ <b>Lưu ý:</b> File tải từ máy chỉ lưu trên <b>trình duyệt này</b> (<code>IndexedDB</code>).
-              Để <b>học sinh mọi máy đều xem được</b>, hãy up video lên <b>Cloudflare R2 / Bunny.net Stream</b> rồi chọn <b>“🌐 Link file video trực tiếp (.mp4/.webm)”</b>.
-            </div>
-          </div>
-
-          <label>Mô tả bài giảng</label>
-          <input id="lDesc" placeholder="vd: Bài giảng HSK 1 giúp nắm vững 4 thanh điệu và 300 từ vựng chuẩn 3.0...">
-
-          <div style="margin-top:10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-            <label style="display:inline-flex;align-items:center;gap:7px;margin:0;color:var(--ink);font-size:13.5px;cursor:pointer">
-              <input type="checkbox" id="lTrial" style="width:auto;transform:scale(1.1);accent-color:var(--gold-dark)">
-              🎁 Đặt làm bài học thử duy nhất của khóa HSK này (tự khóa bài học thử cũ cùng cấp)
-            </label>
-          </div>
-
-          <details style="margin-top:8px">
-            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--gold-dark)">🔎 Tùy chọn SEO Google (dành cho bài học thử)</summary>
-            <div class="row" style="margin-top:8px">
-              <div><label>Từ khóa SEO (cách nhau dấu phẩy)</label><input id="lKw" placeholder="bài giảng HSK 1, học tiếng Trung HSK 1"></div>
-              <div><label>Slug URL gợi ý (bỏ trống sẽ tự tạo)</label><input id="lSlug" placeholder="bai-giang-hsk-1-thanh-dieu"></div>
-            </div>
-          </details>
-
-          <div style="margin-top:10px"><button class="btn sm" id="lAdd" type="button">＋ Đăng bài giảng</button></div>
-        </div>
-      ` : ""}
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-          <strong>Danh sách bài giảng (${list.length})</strong>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <div style="min-width:170px">${classFilterSel("lesClsFlt")}</div>
-            <div style="width:140px">${hskSel("lesFlt", true)}</div>
-          </div>
-        </div>
-        ${list.map(x => {
-          const isTrial = getLessonTrialFlag(x);
-          const unlocked = hasStudentUnlockedLesson(currentUser, x);
-          const isUpload = x.videoType === "upload" && x.idbKey;
-          const isDirect = x.videoType === "direct" || isDirectVideoUrl(x.link);
-          const srcTag = isUpload
-            ? `<span class="tag cls-tag">📤 Video máy (${esc(fmtFileSize(x.fileSize || 0))})</span>`
-            : isDirect
-              ? '<span class="tag cls-tag">🌐 MP4 trực tiếp</span>'
-              : extractYtId(x.link)
-                ? '<span class="tag" style="background:#fee2e2;color:#b91c1c">▶ YouTube</span>'
-                : "";
-          return `
-            <div class="item" style="flex-direction:column;align-items:stretch">
-              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap">
-                <div>
-                  <b>${esc(x.title)}</b> <span class="tag">HSK ${x.hsk}</span> ${classBadge(x.classId)} ${srcTag}
-                  ${isTrial
-                    ? '<span class="tag pub-on">🎁 Học thử (1 bài/khóa)</span>'
-                    : unlocked && !teacher
-                      ? '<span class="tag paid">✅ Đã mở khóa</span>'
-                      : '<span class="tag lock-tag">🔒 Khóa học (Thu phí)</span>'}
-                  <div class="mut" style="margin-top:4px">${esc(x.desc || "")}</div>
-                  ${x.seoKeywords && teacher ? `<div class="mut" style="font-size:12px">SEO: ${esc(x.seoKeywords)} · <code>/bai-giang/${esc(x.seoSlug || slugifyVi(x.title))}</code></div>` : ""}
-                </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                  ${unlocked
-                    ? `<button class="btn ghost sm" data-watch="${esc(x.id)}" type="button">⤢ Xem phóng to</button>`
-                    : `<button class="btn sm" data-watch="${esc(x.id)}" type="button">🔒 Mở khóa để xem</button>`}
-                  ${teacher ? `
-                    <button class="btn ghost sm" data-tog-trial="${esc(x.id)}" type="button">${isTrial ? "🔒 Khóa lại (bỏ học thử)" : "🎁 Đặt làm bài học thử"}</button>
-                    <button class="btn danger sm" data-del="${esc(x.id)}" type="button">Xóa</button>
-                  ` : ""}
-                </div>
-              </div>
-              ${unlocked
-                ? renderVideoPlayerMarkup(x)
-                : `<div class="locked-box">
-                     <div style="font-size:28px;line-height:1">🔒</div>
-                     <b style="font-size:14.5px">Video bài giảng đang khóa (chỉ xem trước 1 bài học thử/khóa)</b>
-                     <div class="mut" style="font-size:13px">Hoàn thành học phí khóa HSK ${esc(x.hsk)} để mở toàn bộ bài giảng và tài liệu.</div>
-                     <button class="btn sm" data-watch="${esc(x.id)}" type="button">💳 Xem cách mở khóa</button>
-                   </div>`}
-            </div>`;
-        }).join("") || '<div class="mut">Chưa có bài giảng nào phù hợp bộ lọc.</div>'}
-      </div>
-    `;
-
-    hydrateIdbVideos($("main"));
-
-    $("lesFlt").value = String(lv);
-    $("lesClsFlt").value = clsFlt;
-    $("lesFlt").onchange = e => { window._lesLv = e.target.value; Views.lessons(); };
-    $("lesClsFlt").onchange = e => { window._lesCls = e.target.value; Views.lessons(); };
-    $("main").querySelectorAll("[data-watch]").forEach(b => {
-      b.onclick = () => {
-        const les = store.lessons.find(x => x.id === b.dataset.watch);
-        if (les) openPublicLessonModal(les);
-      };
-    });
-
-    if (teacher) {
-      $("lCls").value = preCls;
-      if ($("seoHelpBtn")) $("seoHelpBtn").onclick = openSeoSitemapModal;
-
-      const syncSrcUI = () => {
-        const t = $("lSrcType").value;
-        $("lLinkWrap").style.display = t === "upload" ? "none" : "block";
-        $("lUploadWrap").style.display = t === "upload" ? "block" : "none";
-        if (t === "direct") {
-          $("lLinkLabel").textContent = "Link file video trực tiếp (.mp4 / .webm / .ogg từ Cloudflare R2, Bunny, Supabase...)";
-          $("lLink").placeholder = "https://video.stralightvn.com/hsk1/bai-1.mp4";
-        } else if (t === "youtube") {
-          $("lLinkLabel").textContent = "Link video YouTube hoặc tài liệu";
-          $("lLink").placeholder = "https://www.youtube.com/watch?v=...";
-        }
-      };
-      $("lSrcType").onchange = syncSrcUI;
-      syncSrcUI();
-
-      $("lFile").onchange = e => {
-        const f = e.target.files && e.target.files[0];
-        if (!f) { $("lFileInfo").textContent = ""; return; }
-        const warn = f.size > 150 * 1024 * 1024 ? " · File khá lớn, có thể bị giới hạn bộ nhớ trình duyệt." : "";
-        $("lFileInfo").textContent = `Đã chọn: ${f.name} (${fmtFileSize(f.size)})${warn}`;
-      };
-
-      $("lAdd").onclick = async () => {
-        const title = $("lTitle").value.trim();
-        if (!title) { toast("Nhập tên bài giảng."); return; }
-        const srcType = $("lSrcType").value;
-        const classId = $("lCls").value;
-        const hsk = Number($("lHsk").value || 1);
-        const desc = $("lDesc").value.trim();
-        const isTrial = $("lTrial").checked;
-        const seoKeywords = $("lKw").value.trim();
-        const seoSlug = $("lSlug").value.trim() ? slugifyVi($("lSlug").value.trim()) : slugifyVi(title);
-        const btn = $("lAdd");
-
-        const payload = {
-          id: genId(), title, classId, hsk, desc, isTrial, isPublic: isTrial, seoKeywords, seoSlug,
-          videoType: srcType, link: "", idbKey: "", fileName: "", fileSize: 0, createdAt: Date.now()
-        };
-
-        if (srcType === "upload") {
-          const f = $("lFile").files && $("lFile").files[0];
-          if (!f) { toast("Vui lòng chọn file video từ máy trước."); return; }
-          btn.disabled = true;
-          btn.textContent = "⏳ Đang lưu video...";
-          try {
-            const key = "vid_" + payload.id;
-            await idbSaveVideo(key, f);
-            payload.idbKey = key;
-            payload.fileName = f.name;
-            payload.fileSize = f.size;
-          } catch (err) {
-            btn.disabled = false;
-            btn.textContent = "＋ Đăng bài giảng";
-            toast("Không lưu được file video: " + (err && err.message || "Bộ nhớ đầy."));
-            return;
-          }
-          btn.disabled = false;
-          btn.textContent = "＋ Đăng bài giảng";
-        } else {
-          payload.link = $("lLink").value.trim();
-          if (srcType === "youtube" && isDirectVideoUrl(payload.link)) payload.videoType = "direct";
-        }
-
-        store.lessons.unshift(payload);
-        if (isTrial) setSingleTrialLesson(payload.id);
-        else saveStore();
-        if (clsFlt !== "all" && clsFlt !== (classId || "__global__")) window._lesCls = classId || "__global__";
-        toast(isTrial ? `Đã đặt làm bài học thử duy nhất của HSK ${hsk}!` : `Đã đăng bài giảng (🔒 khóa thu phí) cho ${getClassName(classId)}!`);
-        Views.lessons();
-      };
-
-      $("main").querySelectorAll("[data-tog-trial]").forEach(b => {
-        b.onclick = () => {
-          const les = store.lessons.find(x => x.id === b.dataset.togTrial);
-          if (!les) return;
-          if (getLessonTrialFlag(les)) {
-            les.isTrial = false;
-            les.isPublic = false;
-            saveStore();
-            toast(`Đã khóa lại "${les.title}".`);
-          } else {
-            setSingleTrialLesson(les.id);
-            toast(`Đã chuyển bài học thử duy nhất của HSK ${les.hsk} sang "${les.title}"!`);
-          }
-          Views.lessons();
-        };
-      });
-
-      $("main").querySelectorAll("[data-del]").forEach(b => {
-        b.onclick = async () => {
-          const target = store.lessons.find(x => x.id === b.dataset.del);
-          if (target && target.idbKey) await idbDelVideo(target.idbKey);
-          store.lessons = store.lessons.filter(x => x.id !== b.dataset.del);
-          saveStore();
-          toast("Đã xóa bài giảng.");
-          Views.lessons();
-        };
-      });
+    /* Nhóm theo khóa, trong khóa xếp theo thứ tự bài. */
+    const groups = new Map(sortedCourses().map(c => [c.id, []]));
+    for (const l of list) {
+      const k = courseIdOf(l);
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(l);
     }
+
+    const row = (l, i) => {
+      const done = !teacher && isLessonDone(l.id);
+      return `
+ <div class="item les-row">
+ <button type="button" class="les-open" data-open="${esc(l.id)}">
+ <span class="les-no${done ? " is-done" : ""}" aria-hidden="true">${done ? "✓" : i + 1}</span>
+ <span><b>${esc(l.title)}</b>
+ <span class="les-tags">${getLessonTrialFlag(l) ? '<span class="tag pub-on">Học thử</span>' : ""}${teacher ? videoTag(l) + (l.classId ? classBadge(l.classId) : "") : done ? '<span class="tag paid">Đã học xong</span>' : ""}</span>
+ ${l.desc ? `<span class="mut les-desc">${esc(l.desc)}</span>` : ""}</span>
+ </button>
+ ${teacher ? `<div class="les-acts">
+ <button class="btn ghost sm" type="button" data-edit="${esc(l.id)}">Sửa</button>
+ <button class="btn danger sm" type="button" data-del="${esc(l.id)}">Xóa</button>
+ </div>` : ""}
+ </div>`;
+    };
+
+    const classes = teacher ? store.classes : myClasses();
+    const showFilters = teacher || classes.length > 1;
+    $("main").innerHTML = `
+ <div class="page-head">
+ <h2>Bài giảng</h2>
+ ${teacher ? `<div class="les-acts"><button class="btn ghost" id="seoHelpBtn" type="button">SEO Google &amp; Sitemap</button>
+ <button class="btn" id="lesAdd" type="button">Thêm bài giảng</button></div>` : ""}
+ </div>
+ ${!teacher && !classes.length ? emptyClassNote() : ""}
+ ${showFilters ? `<div class="row">
+ <div><label for="lesClsFlt">Lớp</label><select id="lesClsFlt"><option value="all">Tất cả lớp</option>${classes.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select></div>
+ ${teacher ? `<div><label for="lesCourseFlt">Khóa học</label>${courseSel("lesCourseFlt", courseFlt, "Tất cả khóa")}</div>` : ""}
+ </div>` : ""}
+ ${[...groups].filter(([, ls]) => ls.length).map(([cid, ls]) => `
+ <section class="card">
+ <h3 style="margin-top:0">${esc(courseTitle(cid))} <span class="mut">(${ls.length} bài)</span></h3>
+ ${sortLessons(ls).map(row).join("")}
+ </section>`).join("") || `<div class="card mut">${teacher ? "Chưa có bài giảng nào. Bấm Thêm bài giảng để bắt đầu." : "Chưa có bài giảng nào."}</div>`}`;
+
+    if ($("lesClsFlt")) {
+      $("lesClsFlt").value = cls ? cls.id : "all";
+      $("lesClsFlt").onchange = e => { window._lesCls = e.target.value; Views.lessons(); };
+    }
+    $("main").querySelectorAll("[data-open]").forEach(b => { b.onclick = () => openLesson(b.dataset.open); });
+    if (!teacher) return;
+    $("lesCourseFlt").onchange = e => { window._lesCourse = e.target.value; window._lesCls = "all"; Views.lessons(); };
+    $("seoHelpBtn").onclick = openSeoSitemapModal;
+    $("lesAdd").onclick = () => openLessonForm(null, { courseId: courseFlt, classId: cls ? cls.id : "" });
+    $("main").querySelectorAll("[data-edit]").forEach(b => { b.onclick = () => openLessonForm(store.lessons.find(l => l.id === b.dataset.edit)); });
+    $("main").querySelectorAll("[data-del]").forEach(b => { b.onclick = () => { if (deleteLesson(b.dataset.del)) Views.lessons(); }; });
   },
 
+  /* ---------- Trang một bài học ---------- */
+  lesson() {
+    const l = store.lessons.find(x => x.id === window._lessonId);
+    if (!l) { goTab("lessons"); return; }
+    const teacher = isTeacher();
+    const inMyClass = !teacher && myClasses().some(c => lessonInClass(l, c));
+    const list = sortLessons(store.lessons.filter(x => courseIdOf(x) === courseIdOf(l)));
+    const i = list.findIndex(x => x.id === l.id), prev = list[i - 1], next = list[i + 1];
+    const done = !teacher && isLessonDone(l.id);
+    const doneLabel = v => (v ? "Đã học xong (bấm để bỏ đánh dấu)" : "Đánh dấu đã học xong");
+
+    $("main").innerHTML = `
+ <button class="btn ghost sm" type="button" id="lsBack">Danh sách bài giảng</button>
+ <article class="card" style="margin-top:12px">
+ <div class="mut">${esc(courseTitle(courseIdOf(l)))} · Bài ${i + 1}/${list.length}</div>
+ <h2 style="margin:4px 0 0">${esc(l.title)}</h2>
+ ${renderVideoPlayerMarkup(l) || '<div class="seo-note" style="margin-top:12px">Bài này chưa có video. Giảng viên sẽ cập nhật sau.</div>'}
+ ${l.desc ? `<div style="margin-top:14px;line-height:1.65;white-space:pre-line">${esc(l.desc)}</div>` : ""}
+ <div class="les-foot">
+ <button class="btn ghost sm" type="button" data-go-les="${esc(prev ? prev.id : "")}" ${prev ? "" : "disabled"}>Bài trước</button>
+ ${teacher ? '<button class="btn sm" type="button" id="lsEdit">Sửa bài giảng</button>'
+        : inMyClass ? `<button class="btn${done ? " ghost" : ""}" type="button" id="lsDone" aria-pressed="${done}">${doneLabel(done)}</button>` : ""}
+ <button class="btn ghost sm" type="button" data-go-les="${esc(next ? next.id : "")}" ${next ? "" : "disabled"}>Bài tiếp theo</button>
+ </div>
+ </article>`;
+
+    hydrateIdbVideos($("main"));
+    $("lsBack").onclick = () => goTab("lessons");
+    $("main").querySelectorAll("[data-go-les]").forEach(b => { b.onclick = () => openLesson(b.dataset.goLes); });
+    if ($("lsEdit")) $("lsEdit").onclick = () => openLessonForm(store.lessons.find(x => x.id === l.id));
+    if ($("lsDone")) $("lsDone").onclick = e => {
+      // Chỉ đổi nút, không vẽ lại trang, để video đang xem không bị tải lại.
+      const now = !isLessonDone(l.id), btn = e.currentTarget;
+      setLessonDone(l.id, now);
+      btn.classList.toggle("ghost", now);
+      btn.setAttribute("aria-pressed", String(now));
+      btn.textContent = doneLabel(now);
+      toast(now ? "Đã đánh dấu học xong." : "Đã bỏ đánh dấu.");
+    };
+  },
 });

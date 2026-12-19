@@ -1,0 +1,10 @@
+# /etc/systemd/system/stralightvn-backup.timer
+[Unit]
+Description=Sao luu stralightvn moi ngay luc 2 gio sang (gio Viet Nam)
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 Asia/Ho_Chi_Minh
+Persistent=true
+
+[Install]
+WantedBy=timers.target

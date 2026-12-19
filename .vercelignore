@@ -3,3 +3,5 @@ node_modules
 tests
 scripts
 .data
+deploy
+docs

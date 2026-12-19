@@ -1,0 +1,18 @@
+# /etc/caddy/Caddyfile. Caddy tự xin và gia hạn chứng chỉ HTTPS.
+# Thay TENMIEN bằng tên miền thật.
+TENMIEN {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:3000
+}
+
+www.TENMIEN {
+	redir https://TENMIEN{uri} permanent
+}
+
+# Bản chạy thử: không cho máy tìm kiếm lập chỉ mục.
+thu.TENMIEN {
+	encode gzip
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy 127.0.0.1:3001
+}

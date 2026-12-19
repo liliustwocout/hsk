@@ -7,28 +7,28 @@ Object.assign(Views, {
       const secsLeft = String(activeExam.sec % 60).padStart(2, "0");
 
       $("main").innerHTML = `
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:72px;z-index:20">
-          <div>
-            <b>${esc(ex.title)}</b> <span class="tag">HSK ${ex.hsk}</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px">
-            <span id="exClock" style="font-weight:800;font-size:17px;color:var(--red)">⏱ ${minsLeft}:${secsLeft}</span>
+ <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:72px;z-index:20">
+ <div>
+ <b>${esc(ex.title)}</b> <span class="tag">HSK ${ex.hsk}</span>
+ </div>
+ <div style="display:flex;align-items:center;gap:10px">
+ <span id="exClock" style="font-weight:800;font-size:17px;color:var(--red)">${minsLeft}:${secsLeft}</span>
             ${activeExam.submitted
-              ? '<button class="btn ghost sm" id="exExit" type="button">← Quay lại danh sách đề</button>'
-              : '<button class="btn sm" id="exSubmit" type="button">✔ Nộp bài</button><button class="btn ghost sm" id="exExit" type="button">Thoát</button>'}
-          </div>
-        </div>
+              ? '<button class="btn ghost sm" id="exExit" type="button">Quay lại danh sách đề</button>'
+              : '<button class="btn sm" id="exSubmit" type="button">Nộp bài</button><button class="btn ghost sm" id="exExit" type="button">Thoát</button>'}
+ </div>
+ </div>
 
         ${activeExam.submitted ? `
-          <div class="card" style="background:var(--green-bg);border-color:#86efac">
-            <h3 style="margin:0 0 4px;color:var(--green)">🎉 Kết quả bài thi: ${activeExam.score}/${ex.qs.length} câu đúng (${Math.round(activeExam.score / Math.max(1, ex.qs.length) * 100)}%)</h3>
-            <div class="mut">Xem chi tiết đáp án và giải thích từng câu bên dưới.</div>
-          </div>
-        ` : ""}
+ <div class="card" style="background:var(--green-bg);border-color:var(--green-line)">
+ <h3 style="margin:0 0 4px;color:var(--green)">Kết quả bài thi: ${activeExam.score}/${ex.qs.length} câu đúng (${Math.round(activeExam.score / Math.max(1, ex.qs.length) * 100)}%)</h3>
+ <div class="mut">Xem chi tiết đáp án và giải thích từng câu bên dưới.</div>
+ </div>
+ ` : ""}
 
         ${ex.qs.map((q, qi) => `
-          <div class="card">
-            <div style="font-weight:700;margin-bottom:8px">Câu ${qi + 1}: ${esc(q.q)}</div>
+ <div class="card">
+ <div style="font-weight:700;margin-bottom:8px">Câu ${qi + 1}: ${esc(q.q)}</div>
             ${q.opts.map((opt, oi) => {
               const picked = activeExam.ans[qi] === oi;
               let cls = "btn ghost opt";
@@ -40,10 +40,10 @@ Object.assign(Views, {
               }
               return `<button type="button" class="${cls}" data-q="${qi}" data-o="${oi}" ${activeExam.submitted ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${esc(opt)}</button>`;
             }).join("")}
-            ${activeExam.submitted && q.exp ? `<div class="mut" style="margin-top:8px">💡 Giải thích: ${esc(q.exp)}</div>` : ""}
-          </div>
-        `).join("")}
-      `;
+            ${activeExam.submitted && q.exp ? `<div class="mut" style="margin-top:8px">Giải thích: ${esc(q.exp)}</div>` : ""}
+ </div>
+ `).join("")}
+ `;
 
       $("main").querySelectorAll("[data-q]").forEach(b => {
         b.onclick = () => {
@@ -72,57 +72,57 @@ Object.assign(Views, {
     const myRes = teacher ? store.examResults.slice(0, 8) : store.examResults.filter(r => r.userId === currentUser.id).slice(0, 8);
 
     $("main").innerHTML = `
-      <h2>🎯 Phòng thi thử chuẩn HSK 3.0</h2>
+ <h2>Phòng thi thử chuẩn HSK 3.0</h2>
       ${teacher ? `
-        <div class="card">
-          <strong style="display:block;margin-bottom:8px">＋ Giảng viên tạo đề thi trắc nghiệm mới</strong>
-          <div class="row">
-            <div><label>Tên đề thi *</label><input id="eTitle" placeholder="vd: Đề kiểm tra nhanh HSK 1 - Tuần 3"></div>
-            <div><label>Giao cho lớp</label>${classSel("eCls", true)}</div>
-            <div><label>Trình độ</label>${hskSel("eHsk", false)}</div>
-            <div><label>Thời gian (phút)</label><input id="eMins" type="number" min="5" value="15"></div>
-          </div>
-          <label>Danh sách câu hỏi (mỗi dòng 1 câu theo định dạng: Câu hỏi | A | B | C | D | Vị trí đáp án đúng 1-4 | Giải thích)</label>
-          <textarea id="eQs" rows="4" placeholder="“朋友” nghĩa là gì? | Gia đình | Bạn bè | Thầy cô | Học sinh | 2 | 朋友 (péngyou) = bạn bè."></textarea>
-          <div style="margin-top:8px"><button class="btn sm" id="eAdd" type="button">＋ Đăng đề thi</button></div>
-        </div>
-      ` : ""}
+ <div class="card">
+ <strong style="display:block;margin-bottom:8px">＋ Giảng viên tạo đề thi trắc nghiệm mới</strong>
+ <div class="row">
+ <div><label>Tên đề thi *</label><input id="eTitle" placeholder="vd: Đề kiểm tra nhanh HSK 1 - Tuần 3"></div>
+ <div><label>Giao cho lớp</label>${classSel("eCls", true)}</div>
+ <div><label>Trình độ</label>${hskSel("eHsk", false)}</div>
+ <div><label>Thời gian (phút)</label><input id="eMins" type="number" min="5" value="15"></div>
+ </div>
+ <label>Danh sách câu hỏi (mỗi dòng 1 câu theo định dạng: Câu hỏi | A | B | C | D | Vị trí đáp án đúng 1-4 | Giải thích)</label>
+ <textarea id="eQs" rows="4" placeholder="“朋友” nghĩa là gì? | Gia đình | Bạn bè | Thầy cô | Học sinh | 2 | 朋友 (péngyou) = bạn bè."></textarea>
+ <div style="margin-top:8px"><button class="btn sm" id="eAdd" type="button">＋ Đăng đề thi</button></div>
+ </div>
+ ` : ""}
 
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-          <strong>Bộ đề HSK 3.0 (${list.length})</strong>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <div style="min-width:170px">${classFilterSel("exClsFlt")}</div>
-            <div style="width:140px">${hskSel("exFlt", true)}</div>
-          </div>
-        </div>
-        <div class="grid-2">
+ <div class="card">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+ <strong>Bộ đề HSK 3.0 (${list.length})</strong>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+ <div style="min-width:170px">${classFilterSel("exClsFlt")}</div>
+ <div style="width:140px">${hskSel("exFlt", true)}</div>
+ </div>
+ </div>
+ <div class="grid-2">
           ${list.map(e => `
-            <div class="card" style="margin:0;background:var(--bg)">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
-                <div>
-                  <span class="tag">HSK ${e.hsk}</span> <span class="tag" style="background:#ede9fe;color:#5b21b6">Chuẩn 3.0</span> ${classBadge(e.classId)}
-                  <h4 style="margin:8px 0 4px">${esc(e.title)}</h4>
-                  <div class="mut">⏱ ${e.mins} phút · ${e.qs.length} câu hỏi</div>
-                </div>
+ <div class="card" style="margin:0;background:var(--bg)">
+ <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+ <div>
+ <span class="tag">HSK ${e.hsk}</span> <span class="tag" style="background:var(--bg2);color:var(--ink)">Chuẩn 3.0</span> ${classBadge(e.classId)}
+ <h4 style="margin:8px 0 4px">${esc(e.title)}</h4>
+ <div class="mut">${e.mins} phút · ${e.qs.length} câu hỏi</div>
+ </div>
                 ${teacher ? `<button class="btn danger sm" data-del="${e.id}" type="button">Xóa</button>` : ""}
-              </div>
-              <div style="margin-top:12px">
-                <button class="btn sm" data-start="${e.id}" type="button">▶ Bắt đầu làm bài</button>
-              </div>
-            </div>`).join("") || '<div class="mut">Chưa có đề thi nào phù hợp bộ lọc.</div>'}
-        </div>
-      </div>
+ </div>
+ <div style="margin-top:12px">
+ <button class="btn sm" data-start="${e.id}" type="button">Bắt đầu làm bài</button>
+ </div>
+ </div>`).join("") || '<div class="mut">Chưa có đề thi nào phù hợp bộ lọc.</div>'}
+ </div>
+ </div>
 
-      <div class="card">
-        <strong>📊 Lịch sử thi thử gần đây</strong>
+ <div class="card">
+ <strong>Lịch sử thi thử gần đây</strong>
         ${myRes.map(r => `
-          <div class="item">
-            <div><b>${esc(r.examTitle)}</b> <span class="tag">HSK ${r.hsk}</span><div class="mut">${teacher ? esc(r.userName) + " · " : ""}${esc(r.doneAt)}</div></div>
-            <b style="color:${r.pct >= 60 ? "var(--green)" : "var(--red)"}">${r.score}/${r.total} (${r.pct}%)</b>
-          </div>`).join("") || '<div class="mut" style="margin-top:6px">Chưa có lượt thi nào.</div>'}
-      </div>
-    `;
+ <div class="item">
+ <div><b>${esc(r.examTitle)}</b> <span class="tag">HSK ${r.hsk}</span><div class="mut">${teacher ? esc(r.userName) + " · " : ""}${esc(r.doneAt)}</div></div>
+ <b style="color:${r.pct >= 60 ? "var(--green)" : "var(--red)"}">${r.score}/${r.total} (${r.pct}%)</b>
+ </div>`).join("") || '<div class="mut" style="margin-top:6px">Chưa có lượt thi nào.</div>'}
+ </div>
+ `;
 
     $("exFlt").value = String(lv);
     $("exClsFlt").value = clsFlt;
@@ -138,7 +138,7 @@ Object.assign(Views, {
           if (!activeExam || activeExam.submitted) { clearInterval(examTimer); return; }
           activeExam.sec--;
           const clk = $("exClock");
-          if (clk) clk.textContent = `⏱ ${Math.floor(activeExam.sec / 60)}:${String(activeExam.sec % 60).padStart(2, "0")}`;
+          if (clk) clk.textContent = `${Math.floor(activeExam.sec / 60)}:${String(activeExam.sec % 60).padStart(2, "0")}`;
           if (activeExam.sec <= 0) finishExam();
         }, 1000);
         Views.exams();

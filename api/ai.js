@@ -1,6 +1,7 @@
 import { route } from "../lib/http.js";
 import { HttpError } from "../lib/errors.js";
 import { config } from "../lib/config.js";
+import { featureOn } from "../lib/features.js";
 
 const MODEL = "gemini-3-flash-preview";
 
@@ -9,6 +10,7 @@ const MODEL = "gemini-3-flash-preview";
 export default route({
   async POST(ctx) {
     await ctx.requireUser();
+    if (!featureOn("ai")) throw new HttpError(404, "Tính năng AI đang tắt.", "feature_off");
     const { geminiKey } = config();
     if (!geminiKey) throw new HttpError(503, "Tính năng AI chưa được cấu hình (thiếu GEMINI_API_KEY).", "ai_disabled");
 

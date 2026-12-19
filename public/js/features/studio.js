@@ -243,13 +243,13 @@ function renderRubyLine(hz, py) {
   // Căn từng từ khi cả chữ Hán và Pinyin đều được tách khoảng trắng tương ứng
   if (hzTokens.length > 1 && hzTokens.length === pyTokens.length) {
     return `<div class="st-ruby-line">${hzTokens.map((h, i) => `
-      <span class="st-ruby-tok"><small>${esc(pyTokens[i])}</small><span>${esc(h)}</span></span>
-    `).join("")}</div>`;
+ <span class="st-ruby-tok"><small>${esc(pyTokens[i])}</small><span>${esc(h)}</span></span>
+ `).join("")}</div>`;
   }
   return `
-    <div style="font-size:11.5px;color:var(--mut);line-height:1.2;margin-bottom:2px">${esc(cleanPy)}</div>
-    <div style="font-size:16.5px;font-weight:700;color:var(--ink);line-height:1.35">${esc(cleanHz.replace(/\s+/g, ""))}</div>
-  `;
+ <div style="font-size:11.5px;color:var(--mut);line-height:1.2;margin-bottom:2px">${esc(cleanPy)}</div>
+ <div style="font-size:16.5px;font-weight:700;color:var(--ink);line-height:1.35">${esc(cleanHz.replace(/\s+/g, ""))}</div>
+ `;
 }
 
 function stopStudioEngine() {
@@ -334,7 +334,7 @@ function updateStudioTimeBadge() {
         durT = _stYT.getDuration() || 0;
       }
     } catch (_) {}
-    timeEl.textContent = `🕒 ${fmtTs(curT)} / ${fmtTs(durT)}`;
+    timeEl.textContent = `${fmtTs(curT)} / ${fmtTs(durT)}`;
   }
 }
 
@@ -386,7 +386,7 @@ async function initStudioYTPlayer(vid) {
   _stYT = null;
   _stYTVid = vid;
   if (!vid) {
-    wrap.innerHTML = `<div class="st-yt-empty"><div style="font-size:36px;margin-bottom:6px">🎧</div><b>Bài luyện nghe giọng chuẩn Bắc Kinh (TTS)</b><div style="font-size:12.5px;opacity:.75;margin-top:4px">Bấm <b>🔊 Nghe câu</b> hoặc nhấn <span class="st-kbd" style="background:rgba(255,255,255,.15);color:#fff">Ctrl+Space</span> để phát từng câu.</div></div>`;
+    wrap.innerHTML = `<div class="st-yt-empty"><b>Bài luyện nghe giọng chuẩn Bắc Kinh (TTS)</b><div style="font-size:12.5px;opacity:.75;margin-top:4px">Bấm <b>Nghe câu</b> hoặc nhấn <span class="st-kbd" style="background:rgba(255,255,255,.15);color:#fff">Ctrl+Space</span> để phát từng câu.</div></div>`;
     return;
   }
 
@@ -450,7 +450,7 @@ function handleStudioKeydown(e) {
     e.preventDefault();
     _st.loop = !_st.loop;
     updateStudioControls();
-    toast(_st.loop ? "🔁 Đã bật lặp câu hiện tại" : "Đã tắt lặp câu");
+    toast(_st.loop ? "Đã bật lặp câu hiện tại" : "Đã tắt lặp câu");
     return;
   }
   if (e.altKey && e.key.toLowerCase() === "m") {
@@ -518,7 +518,7 @@ function jumpNextTodoSentence() {
     }
   }
   if (target < 0) {
-    toast("🎉 Bạn đã hoàn thành tất cả các câu trong bài này!");
+    toast("Bạn đã hoàn thành tất cả các câu trong bài này!");
     return;
   }
   stopActiveRecording();
@@ -532,47 +532,47 @@ function jumpNextTodoSentence() {
 }
 
 function openShortcutsModal() {
-  openModal("⌨️ Phím tắt luyện nhanh", `
-    <div class="st-shortcuts-tbl">
-      <div class="item"><span>Phát lại / Nghe lại câu hiện tại</span><span class="st-kbd">Ctrl + Space</span></div>
-      <div class="item"><span>Kiểm tra đáp án (trong ô gõ Dictation)</span><span class="st-kbd">Enter</span></div>
-      <div class="item"><span>Bật / Tắt lặp câu đang học</span><span class="st-kbd">Alt + L</span></div>
-      <div class="item"><span>Che / Hiện dải sub gốc trên video</span><span class="st-kbd">Alt + H</span></div>
-      <div class="item"><span>Ẩn / Hiện danh sách câu bên phải</span><span class="st-kbd">Alt + U</span></div>
-      <div class="item"><span>Bật / Tắt tiếng video</span><span class="st-kbd">Alt + M</span></div>
-      <div class="item"><span>Chuyển câu trước / câu tiếp</span><span><span class="st-kbd">Alt + ←</span> <span class="st-kbd">Alt + →</span></span></div>
-      <div class="item"><span>Bắt đầu / Dừng ghi âm (Shadowing)</span><span class="st-kbd">Alt + R</span></div>
-    </div>
-  `);
+  openModal("Phím tắt luyện nhanh", `
+ <div class="st-shortcuts-tbl">
+ <div class="item"><span>Phát lại / Nghe lại câu hiện tại</span><span class="st-kbd">Ctrl + Space</span></div>
+ <div class="item"><span>Kiểm tra đáp án (trong ô gõ Dictation)</span><span class="st-kbd">Enter</span></div>
+ <div class="item"><span>Bật / Tắt lặp câu đang học</span><span class="st-kbd">Alt + L</span></div>
+ <div class="item"><span>Che / Hiện dải sub gốc trên video</span><span class="st-kbd">Alt + H</span></div>
+ <div class="item"><span>Ẩn / Hiện danh sách câu bên phải</span><span class="st-kbd">Alt + U</span></div>
+ <div class="item"><span>Bật / Tắt tiếng video</span><span class="st-kbd">Alt + M</span></div>
+ <div class="item"><span>Chuyển câu trước / câu tiếp</span><span><span class="st-kbd">Alt + ←</span> <span class="st-kbd">Alt + →</span></span></div>
+ <div class="item"><span>Bắt đầu / Dừng ghi âm (Shadowing)</span><span class="st-kbd">Alt + R</span></div>
+ </div>
+ `);
 }
 
 function openSentenceDictModal(s) {
   const teacher = isTeacher();
   const cleanHz = String(s.hz || "").replace(/\s+/g, "");
-  openModal("📖 Chi tiết câu & Tra cứu nhanh", `
-    <div style="text-align:center;padding:8px 0 12px;border-bottom:1px solid var(--line)">
+  openModal("Chi tiết câu & Tra cứu nhanh", `
+ <div style="text-align:center;padding:8px 0 12px;border-bottom:1px solid var(--line)">
       ${renderRubyLine(s.hz, s.py)}
-      <div class="seo-note" style="margin-bottom:12px" id="stuSyncTip">
-        ${"☁️ <b>Đã bật đồng bộ Cloud:</b> Tài khoản học sinh bạn tạo ra sẽ đồng bộ ngay lập tức và đăng nhập được trên <b>mọi hồ sơ trình duyệt, máy tính và điện thoại</b>."}
-      </div>
-    </div>
+ <div class="seo-note" style="margin-bottom:12px" id="stuSyncTip">
+        ${"<b>Đã bật đồng bộ Cloud:</b> Tài khoản học sinh bạn tạo ra sẽ đồng bộ ngay lập tức và đăng nhập được trên <b>mọi hồ sơ trình duyệt, máy tính và điện thoại</b>."}
+ </div>
+ </div>
     ${teacher ? `
-      <div style="margin-top:12px">
-        <strong style="display:block;margin-bottom:6px;font-size:13.5px">＋ Thêm nhanh vào bộ Flashcard chung của lớp</strong>
-        <div class="row">
-          <div><label>Chữ Hán / Từ cần thêm</label><input id="mdFcHz" value="${esc(cleanHz.slice(0, 12))}"></div>
-          <div><label>Pinyin</label><input id="mdFcPy" value="${esc(s.py || "")}"></div>
-        </div>
-        <div class="row">
-          <div><label>Nghĩa tiếng Việt</label><input id="mdFcVi" value="${esc(s.vi || "")}"></div>
-          <div><label>Cấp HSK</label>${hskSel("mdFcHsk", false)}</div>
-        </div>
-        <button class="btn sm" id="mdFcAdd" type="button">＋ Lưu vào Flashcard</button>
-      </div>
-    ` : `
-      <div class="mut" style="margin-top:10px;font-size:12.5px">Mẹo: Bấm <b>✍️ Tập viết nét chữ Hán</b> để xem thứ tự từng nét trên khung chữ điền (田字格).</div>
-    `}
-  `);
+ <div style="margin-top:12px">
+ <strong style="display:block;margin-bottom:6px;font-size:13.5px">＋ Thêm nhanh vào bộ Flashcard chung của lớp</strong>
+ <div class="row">
+ <div><label>Chữ Hán / Từ cần thêm</label><input id="mdFcHz" value="${esc(cleanHz.slice(0, 12))}"></div>
+ <div><label>Pinyin</label><input id="mdFcPy" value="${esc(s.py || "")}"></div>
+ </div>
+ <div class="row">
+ <div><label>Nghĩa tiếng Việt</label><input id="mdFcVi" value="${esc(s.vi || "")}"></div>
+ <div><label>Cấp HSK</label>${hskSel("mdFcHsk", false)}</div>
+ </div>
+ <button class="btn sm" id="mdFcAdd" type="button">＋ Lưu vào Flashcard</button>
+ </div>
+ ` : `
+ <div class="mut" style="margin-top:10px;font-size:12.5px">Mẹo: Bấm <b>Tập viết nét chữ Hán</b> để xem thứ tự từng nét trên khung chữ điền (田字格).</div>
+ `}
+ `);
   if ($("mdPlaySent")) $("mdPlaySent").onclick = () => speakZh(cleanHz, _st.speed);
   if ($("mdWriteSent")) $("mdWriteSent").onclick = () => {
     const first = (cleanHz.match(/[\u4e00-\u9fff]/) || ["好"])[0];
@@ -595,23 +595,23 @@ function openSentenceDictModal(s) {
 
 function openEditLessonModal(lesson, poolKey) {
   const txt = formatSentencesToText(getLessonSentences(lesson));
-  openModal("✏️ Sửa bài & Danh sách câu", `
-    <div style="margin-bottom:8px"><label>Tiêu đề bài *</label><input id="elTitle" value="${esc(lesson.title || "")}"></div>
-    <div class="row">
-      <div><label>Giao cho lớp</label>${classSel("elCls", true)}</div>
-      <div><label>Cấp HSK</label>${hskSel("elHsk", false)}</div>
-    </div>
-    <div style="margin-bottom:8px"><label>Link video YouTube (tùy chọn)</label><input id="elYt" value="${esc(lesson.ytUrl || "")}"></div>
-    <label>Danh sách câu (dạng <code>00:00 - 00:05 | Chữ Hán | Pinyin | Nghĩa</code> hoặc dán thẳng file .SRT)</label>
-    <textarea id="elTrans" rows="8" style="font-size:12.5px;font-family:ui-monospace,monospace">${esc(txt)}</textarea>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px">
-      <label class="btn ghost sm" style="margin:0;cursor:pointer">📂 Tải file .SRT/.TXT<input type="file" id="elFile" accept=".srt,.txt" style="display:none"></label>
-      <div style="display:flex;gap:8px">
-        <button class="btn ghost sm" type="button" id="elCancel">Hủy</button>
-        <button class="btn sm" type="button" id="elSave">💾 Lưu thay đổi</button>
-      </div>
-    </div>
-  `);
+  openModal("Sửa bài & Danh sách câu", `
+ <div style="margin-bottom:8px"><label>Tiêu đề bài *</label><input id="elTitle" value="${esc(lesson.title || "")}"></div>
+ <div class="row">
+ <div><label>Giao cho lớp</label>${classSel("elCls", true)}</div>
+ <div><label>Cấp HSK</label>${hskSel("elHsk", false)}</div>
+ </div>
+ <div style="margin-bottom:8px"><label>Link video YouTube (tùy chọn)</label><input id="elYt" value="${esc(lesson.ytUrl || "")}"></div>
+ <label>Danh sách câu (dạng <code>00:00 - 00:05 | Chữ Hán | Pinyin | Nghĩa</code> hoặc dán thẳng file .SRT)</label>
+ <textarea id="elTrans" rows="8" style="font-size:12.5px;font-family:ui-monospace,monospace">${esc(txt)}</textarea>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px">
+ <label class="btn ghost sm" style="margin:0;cursor:pointer">Tải file .SRT/.TXT<input type="file" id="elFile" accept=".srt,.txt" style="display:none"></label>
+ <div style="display:flex;gap:8px">
+ <button class="btn ghost sm" type="button" id="elCancel">Hủy</button>
+ <button class="btn sm" type="button" id="elSave">Lưu thay đổi</button>
+ </div>
+ </div>
+ `);
   $("elCls").value = lesson.classId || "";
   $("elHsk").value = String(lesson.hsk || 1);
   $("elFile").onchange = e => {
@@ -658,19 +658,19 @@ function updateStudioControls() {
   if (!box) return;
   const speeds = [0.5, 0.75, 1, 1.25, 1.5];
   box.innerHTML = `
-    <div class="st-speed-row">
-      <span class="mut" style="font-size:12.5px;font-weight:700">Tốc độ:</span>
+ <div class="st-speed-row">
+ <span class="mut" style="font-size:12.5px;font-weight:700">Tốc độ:</span>
       ${speeds.map(sp => `<button type="button" class="st-speed-btn ${_st.speed === sp ? "on" : ""}" data-st-spd="${sp}">${sp}×</button>`).join("")}
-    </div>
-    <div class="st-action-row">
-      <button type="button" class="st-chip-btn ${_st.loop ? "on-blue" : ""}" id="stLoopBtn">🔁 Lặp câu</button>
-      <button type="button" class="st-chip-btn ${_st.maskSub ? "on" : ""}" id="stMaskBtn">👁 Che sub gốc</button>
-      <button type="button" class="st-chip-btn ${_st.hideList ? "on" : ""}" id="stHideListBtn">${_st.hideList ? "👁 Hiện danh sách" : "👁 Ẩn danh sách"} <span class="st-kbd">Alt+U</span></button>
-      <button type="button" class="st-chip-btn ${_st.listenOnly ? "on-blue" : ""}" id="stListenBtn">🎧 Chỉ nghe</button>
-      <button type="button" class="st-chip-btn ${_st.muted ? "on-red" : ""}" id="stMuteBtn">${_st.muted ? "🔇 Đang tắt tiếng" : "🔊 Tắt tiếng"}</button>
-      <button type="button" class="st-chip-btn" id="stShortcutBtn">⌨️ Phím tắt <span class="st-kbd">?</span></button>
-    </div>
-  `;
+ </div>
+ <div class="st-action-row">
+ <button type="button" class="st-chip-btn ${_st.loop ? "on-blue" : ""}" id="stLoopBtn">Lặp câu</button>
+ <button type="button" class="st-chip-btn ${_st.maskSub ? "on" : ""}" id="stMaskBtn">Che sub gốc</button>
+ <button type="button" class="st-chip-btn ${_st.hideList ? "on" : ""}" id="stHideListBtn">${_st.hideList ? "Hiện danh sách" : "Ẩn danh sách"} <span class="st-kbd">Alt+U</span></button>
+ <button type="button" class="st-chip-btn ${_st.listenOnly ? "on-blue" : ""}" id="stListenBtn">Chỉ nghe</button>
+ <button type="button" class="st-chip-btn ${_st.muted ? "on-red" : ""}" id="stMuteBtn">${_st.muted ? "Đang tắt tiếng" : "Tắt tiếng"}</button>
+ <button type="button" class="st-chip-btn" id="stShortcutBtn">Phím tắt <span class="st-kbd">?</span></button>
+ </div>
+ `;
   box.querySelectorAll("[data-st-spd]").forEach(b => {
     b.onclick = () => {
       _st.speed = Number(b.dataset.stSpd);
@@ -681,7 +681,7 @@ function updateStudioControls() {
   $("stLoopBtn").onclick = () => {
     _st.loop = !_st.loop;
     updateStudioControls();
-    toast(_st.loop ? "🔁 Đã bật lặp câu hiện tại" : "Đã tắt lặp câu");
+    toast(_st.loop ? "Đã bật lặp câu hiện tại" : "Đã tắt lặp câu");
   };
   $("stMaskBtn").onclick = () => { _st.maskSub = !_st.maskSub; updateStudioSubMask(); updateStudioControls(); };
   $("stHideListBtn").onclick = () => { _st.hideList = !_st.hideList; updateStudioLayout(); updateStudioControls(); };
@@ -689,7 +689,7 @@ function updateStudioControls() {
     _st.listenOnly = !_st.listenOnly;
     if (_st.listenOnly) { _st.loop = false; playStudioSentence(false); }
     updateStudioControls();
-    toast(_st.listenOnly ? "🎧 Chế độ chỉ nghe: tự động phát nối tiếp các câu." : "Đã tắt chế độ chỉ nghe.");
+    toast(_st.listenOnly ? "Chế độ chỉ nghe: tự động phát nối tiếp các câu." : "Đã tắt chế độ chỉ nghe.");
   };
   $("stMuteBtn").onclick = toggleStudioMute;
   $("stShortcutBtn").onclick = openShortcutsModal;
@@ -713,86 +713,86 @@ function updateStudioPractice() {
   const isDic = _st.mode === "dictation";
 
   box.innerHTML = `
-    <div class="st-practice-head">
-      <div>
-        <b style="font-size:15px">Câu ${_st.idx + 1}/${sents.length}</b>
-        <span class="mut" style="font-size:12.5px"> · Nhấn <span class="st-kbd">Ctrl+Space</span> để nghe lại nhanh khi đang gõ</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <div class="st-mode-switch">
-          <button type="button" data-st-mode="dictation" class="${isDic ? "on" : ""}">🎧 Dictation</button>
-          <button type="button" data-st-mode="shadow" class="${!isDic ? "on" : ""}">🎙 Shadowing</button>
-        </div>
-        <span class="mut" style="font-size:12.5px;font-weight:700">${doneCount}/${sents.length} đã xong</span>
-      </div>
-    </div>
+ <div class="st-practice-head">
+ <div>
+ <b style="font-size:15px">Câu ${_st.idx + 1}/${sents.length}</b>
+ <span class="mut" style="font-size:12.5px"> · Nhấn <span class="st-kbd">Ctrl+Space</span> để nghe lại nhanh khi đang gõ</span>
+ </div>
+ <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+ <div class="st-mode-switch">
+ <button type="button" data-st-mode="dictation" class="${isDic ? "on" : ""}">Dictation</button>
+ <button type="button" data-st-mode="shadow" class="${!isDic ? "on" : ""}">Shadowing</button>
+ </div>
+ <span class="mut" style="font-size:12.5px;font-weight:700">${doneCount}/${sents.length} đã xong</span>
+ </div>
+ </div>
 
     ${isDic ? `
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
-        <button class="btn sm" type="button" id="stPlayCur">🔊 Nghe câu này ${s.start !== null && s.start !== undefined ? `(${fmtTs(s.start)})` : ""}</button>
-        <button class="btn ghost sm" type="button" id="stPlayTts">🗣 Đọc chậm TTS</button>
-        <button class="btn ghost sm" type="button" id="stHintBtn">${_st.showHint ? "🙈 Ẩn gợi ý" : "💡 Gợi ý Pinyin & Nghĩa"}</button>
-        <button class="btn ghost sm" type="button" id="stSkipBtn">⏭ Bỏ qua</button>
-      </div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+ <button class="btn sm" type="button" id="stPlayCur">Nghe câu này ${s.start !== null && s.start !== undefined ? `(${fmtTs(s.start)})` : ""}</button>
+ <button class="btn ghost sm" type="button" id="stPlayTts">Đọc chậm TTS</button>
+ <button class="btn ghost sm" type="button" id="stHintBtn">${_st.showHint ? "Ẩn gợi ý" : "Gợi ý Pinyin & Nghĩa"}</button>
+ <button class="btn ghost sm" type="button" id="stSkipBtn">Bỏ qua</button>
+ </div>
       ${_st.showHint ? `
-        <div style="background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:13.5px">
-          <div><b>Pinyin:</b> ${esc(s.py || "Chưa có gợi ý Pinyin")}</div>
-          <div><b>Nghĩa:</b> ${esc(s.vi || "Chưa có dịch nghĩa")}</div>
-        </div>
-      ` : ""}
-      <textarea id="stDicIn" rows="2" placeholder="Gõ lại chữ Hán bạn nghe được rồi nhấn Enter để kiểm tra...">${esc(_st.draftMap[draftKey] || sProg.typed || "")}</textarea>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn sm" type="button" id="stCheckDic">✅ Kiểm tra đáp án</button>
-          <button class="btn sm" style="background:#6d28d9;color:#fff" type="button" id="stAiDic">🤖 AI giải thích lỗi</button>
-        </div>
-        <div style="display:flex;gap:6px">
-          <button class="btn ghost sm" type="button" id="stPrevBtn" ${_st.idx === 0 ? "disabled" : ""}>← Trước</button>
-          <button class="btn ghost sm" type="button" id="stNextBtn" ${_st.idx >= sents.length - 1 ? "disabled" : ""}>Tiếp →</button>
-        </div>
-      </div>
-      <div id="stDicOut" style="margin-top:10px">
+ <div style="background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:13.5px">
+ <div><b>Pinyin:</b> ${esc(s.py || "Chưa có gợi ý Pinyin")}</div>
+ <div><b>Nghĩa:</b> ${esc(s.vi || "Chưa có dịch nghĩa")}</div>
+ </div>
+ ` : ""}
+ <textarea id="stDicIn" rows="2" placeholder="Gõ lại chữ Hán bạn nghe được rồi nhấn Enter để kiểm tra...">${esc(_st.draftMap[draftKey] || sProg.typed || "")}</textarea>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
+ <div style="display:flex;gap:6px;flex-wrap:wrap">
+ <button class="btn sm" type="button" id="stCheckDic">Kiểm tra đáp án</button>
+ <button class="btn sm" style="background:var(--ink);border-color:var(--ink);color:var(--bg)" type="button" id="stAiDic">AI giải thích lỗi</button>
+ </div>
+ <div style="display:flex;gap:6px">
+ <button class="btn ghost sm" type="button" id="stPrevBtn" ${_st.idx === 0 ? "disabled" : ""}>Trước</button>
+ <button class="btn ghost sm" type="button" id="stNextBtn" ${_st.idx >= sents.length - 1 ? "disabled" : ""}>Tiếp</button>
+ </div>
+ </div>
+ <div id="stDicOut" style="margin-top:10px">
         ${_st.lastCheck && _st.lastCheck.sid === draftKey && _st.lastCheck.mode === "dictation" ? _st.lastCheck.html : ""}
-      </div>
-      <div id="stAiBox" class="out" style="display:${_st.aiMap["dic_" + draftKey] ? "block" : "none"}">${esc(_st.aiMap["dic_" + draftKey] || "")}</div>
-    ` : `
-      <div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-          <span class="mut" style="font-size:12px;font-weight:700">Câu mẫu để nhại theo:</span>
-          <button class="btn ghost sm" type="button" id="stToggleRefBtn">${_st.showShadowRef ? "🙈 Ẩn chữ mẫu" : "👁 Hiện chữ mẫu"}</button>
-        </div>
-        <div class="${_st.showShadowRef ? "" : "st-sent-body masked"}">
+ </div>
+ <div id="stAiBox" class="out" style="display:${_st.aiMap["dic_" + draftKey] ? "block" : "none"}">${esc(_st.aiMap["dic_" + draftKey] || "")}</div>
+ ` : `
+ <div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+ <span class="mut" style="font-size:12px;font-weight:700">Câu mẫu để nhại theo:</span>
+ <button class="btn ghost sm" type="button" id="stToggleRefBtn">${_st.showShadowRef ? "Ẩn chữ mẫu" : "Hiện chữ mẫu"}</button>
+ </div>
+ <div class="${_st.showShadowRef ? "" : "st-sent-body masked"}">
           ${renderRubyLine(s.hz, s.py)}
-          <div class="st-sent-vi">${esc(s.vi || "")}</div>
-        </div>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-        <button class="btn sm" type="button" id="stPlayCur">🔊 Nghe câu gốc</button>
-        <button class="btn ghost sm" type="button" id="stPlayTts">🗣 Đọc mẫu TTS</button>
-        <button class="btn ghost sm mic-btn" id="shRecBtn_st_${esc(s.id)}" type="button">🎤 Ghi âm giọng nói</button>
-        <button class="btn sm" style="background:#6d28d9;color:#fff" type="button" id="stAiSh">🤖 AI Chấm phát âm</button>
-        <button class="btn ghost sm" type="button" id="stSkipBtn">⏭ Bỏ qua</button>
-      </div>
-      <div id="shAudio_st_${esc(s.id)}" class="audio-play-wrap">
-        ${_st.audioMap["st_" + s.id] ? `<span class="mut" style="font-size:12.5px">▶ Bản ghi của bạn:</span><audio controls src="${_st.audioMap["st_" + s.id]}"></audio>` : ""}
-      </div>
-      <div style="margin-top:8px">
-        <label>Câu bạn đọc (tự điền khi ghi âm, hoặc gõ/sửa lại)</label>
-        <input id="shSpoken_st_${esc(s.id)}" value="${esc(_st.spokenMap[draftKey] || sProg.spoken || "")}" placeholder="Bấm '🎤 Ghi âm giọng nói' và đọc to câu mẫu...">
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px">
-        <button class="btn sm" type="button" id="stCheckSh">✅ Chấm độ khớp câu</button>
-        <div style="display:flex;gap:6px">
-          <button class="btn ghost sm" type="button" id="stPrevBtn" ${_st.idx === 0 ? "disabled" : ""}>← Trước</button>
-          <button class="btn ghost sm" type="button" id="stNextBtn" ${_st.idx >= sents.length - 1 ? "disabled" : ""}>Tiếp →</button>
-        </div>
-      </div>
-      <div id="shRes_st_${esc(s.id)}" class="mut" style="margin-top:8px">
+ <div class="st-sent-vi">${esc(s.vi || "")}</div>
+ </div>
+ </div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+ <button class="btn sm" type="button" id="stPlayCur">Nghe câu gốc</button>
+ <button class="btn ghost sm" type="button" id="stPlayTts">Đọc mẫu TTS</button>
+ <button class="btn ghost sm mic-btn" id="shRecBtn_st_${esc(s.id)}" type="button">Ghi âm giọng nói</button>
+ <button class="btn sm" style="background:var(--ink);border-color:var(--ink);color:var(--bg)" type="button" id="stAiSh">AI Chấm phát âm</button>
+ <button class="btn ghost sm" type="button" id="stSkipBtn">Bỏ qua</button>
+ </div>
+ <div id="shAudio_st_${esc(s.id)}" class="audio-play-wrap">
+        ${_st.audioMap["st_" + s.id] ? `<span class="mut" style="font-size:12.5px">Bản ghi của bạn:</span><audio controls src="${_st.audioMap["st_" + s.id]}"></audio>` : ""}
+ </div>
+ <div style="margin-top:8px">
+ <label>Câu bạn đọc (tự điền khi ghi âm, hoặc gõ/sửa lại)</label>
+ <input id="shSpoken_st_${esc(s.id)}" value="${esc(_st.spokenMap[draftKey] || sProg.spoken || "")}" placeholder="Bấm 'Ghi âm giọng nói' và đọc to câu mẫu...">
+ </div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px">
+ <button class="btn sm" type="button" id="stCheckSh">Chấm độ khớp câu</button>
+ <div style="display:flex;gap:6px">
+ <button class="btn ghost sm" type="button" id="stPrevBtn" ${_st.idx === 0 ? "disabled" : ""}>Trước</button>
+ <button class="btn ghost sm" type="button" id="stNextBtn" ${_st.idx >= sents.length - 1 ? "disabled" : ""}>Tiếp</button>
+ </div>
+ </div>
+ <div id="shRes_st_${esc(s.id)}" class="mut" style="margin-top:8px">
         ${_st.lastCheck && _st.lastCheck.sid === draftKey && _st.lastCheck.mode === "shadow" ? _st.lastCheck.html : ""}
-      </div>
-      <div id="shAi_st_${esc(s.id)}" class="out" style="display:${_st.aiMap["sh_" + draftKey] ? "block" : "none"}">${esc(_st.aiMap["sh_" + draftKey] || "")}</div>
-    `}
-  `;
+ </div>
+ <div id="shAi_st_${esc(s.id)}" class="out" style="display:${_st.aiMap["sh_" + draftKey] ? "block" : "none"}">${esc(_st.aiMap["sh_" + draftKey] || "")}</div>
+ `}
+ `;
 
   box.querySelectorAll("[data-st-mode]").forEach(b => {
     b.onclick = () => {
@@ -823,13 +823,13 @@ function updateStudioPractice() {
       if (!typed) { toast("Hãy gõ câu tiếng Trung bạn nghe được trước khi kiểm tra."); return; }
       const diff = diffZhLCS(s.hz, typed);
       const status = diff.pct >= 90 ? "correct" : diff.pct >= 60 ? "near" : "wrong";
-      const label = status === "correct" ? "🎉 Chính xác!" : status === "near" ? "👍 Gần đúng rồi!" : "⚠️ Cần nghe lại kỹ hơn!";
-      const color = status === "correct" ? "var(--green)" : status === "near" ? "#d97706" : "var(--red)";
+      const label = status === "correct" ? "Chính xác!" : status === "near" ? "Gần đúng rồi!" : "Cần nghe lại kỹ hơn!";
+      const color = status === "correct" ? "var(--green)" : status === "near" ? "var(--amber)" : "var(--red)";
       const html = `
-        <div style="font-weight:700;color:${color}">${label} Độ chính xác: ${diff.pct}% (${diff.correct}/${diff.total} chữ)</div>
-        <div class="diff-box">${diff.html}</div>
-        <div class="mut" style="margin-top:6px"><b>Đáp án chuẩn:</b> ${esc(String(s.hz).replace(/\s+/g, ""))} ${s.py ? `(${esc(s.py)})` : ""} ${s.vi ? `— ${esc(s.vi)}` : ""}</div>
-      `;
+ <div style="font-weight:700;color:${color}">${label} Độ chính xác: ${diff.pct}% (${diff.correct}/${diff.total} chữ)</div>
+ <div class="diff-box">${diff.html}</div>
+ <div class="mut" style="margin-top:6px"><b>Đáp án chuẩn:</b> ${esc(String(s.hz).replace(/\s+/g, ""))} ${s.py ? `(${esc(s.py)})` : ""} ${s.vi ? `— ${esc(s.vi)}` : ""}</div>
+ `;
       _st.lastCheck = { sid: draftKey, mode: "dictation", html };
       setSentenceProg(lesson.id, "dictation", s.id, status, { pct: diff.pct, typed });
       if (lesson.id !== "_quick_") {
@@ -857,11 +857,11 @@ function updateStudioPractice() {
       if (!typed) { toast("Hãy gõ bài nghe chép trước khi nhờ AI giải thích."); return; }
       const out = $("stAiBox");
       out.style.display = "block";
-      out.textContent = "⏳ AI đang phân tích lỗi nghe – chép chính tả...";
+      out.textContent = "AI đang phân tích lỗi nghe – chép chính tả...";
       $("stAiDic").disabled = true;
       const ans = await callGeminiAI(
-        "Bạn là giáo viên tiếng Trung chuyên luyện nghe chép chính tả (Dictation). Trả lời ngắn gọn bằng tiếng Việt.",
-        `Câu gốc (HSK ${lesson.hsk || 1}): ${String(s.hz).replace(/\s+/g, "")} (${s.py || ""})\nNghĩa: ${s.vi || ""}\nHọc sinh chép: ${typed}\nHãy chỉ ra lỗi sai (đặc biệt âm gần nhau/từ đồng âm), giải thích ngắn gọn nghĩa và cách phân biệt.`
+ "Bạn là giáo viên tiếng Trung chuyên luyện nghe chép chính tả (Dictation). Trả lời ngắn gọn bằng tiếng Việt.",
+ `Câu gốc (HSK ${lesson.hsk || 1}): ${String(s.hz).replace(/\s+/g, "")} (${s.py || ""})\nNghĩa: ${s.vi || ""}\nHọc sinh chép: ${typed}\nHãy chỉ ra lỗi sai (đặc biệt âm gần nhau/từ đồng âm), giải thích ngắn gọn nghĩa và cách phân biệt.`
       );
       const txt = ans || "Không kết nối được AI lúc này. Bạn hãy xem phần tô màu chữ đúng/sai phía trên nhé!";
       _st.aiMap["dic_" + draftKey] = txt;
@@ -880,8 +880,8 @@ function updateStudioPractice() {
       if (!spoken) { toast("Hãy ghi âm hoặc nhập câu bạn vừa đọc."); return; }
       const diff = diffZhLCS(s.hz, spoken);
       const status = diff.pct >= 90 ? "correct" : diff.pct >= 60 ? "near" : "wrong";
-      const label = status === "correct" ? "🎉 Đọc rất chuẩn!" : status === "near" ? "👍 Gần đúng rồi!" : "⚠️ Cần luyện lại thanh điệu!";
-      const color = status === "correct" ? "var(--green)" : status === "near" ? "#d97706" : "var(--red)";
+      const label = status === "correct" ? "Đọc rất chuẩn!" : status === "near" ? "Gần đúng rồi!" : "Cần luyện lại thanh điệu!";
+      const color = status === "correct" ? "var(--green)" : status === "near" ? "var(--amber)" : "var(--red)";
       const html = `<div style="font-weight:700;color:${color}">${label} Độ khớp mặt chữ: ${diff.pct}% (${diff.correct}/${diff.total} chữ)</div><div class="diff-box">${diff.html}</div>`;
       _st.lastCheck = { sid: draftKey, mode: "shadow", html };
       _st.spokenMap[draftKey] = spoken;
@@ -919,47 +919,47 @@ function updateStudioSidebar() {
   });
 
   side.innerHTML = `
-    <div class="st-side-head">
-      <h3>Danh sách câu <span class="mut" style="font-weight:600;font-size:13px">${doneCnt}/${sents.length} đã xong</span></h3>
-      <button type="button" class="st-chip-btn ${_st.hideListSub ? "on" : ""}" id="stHideSubBtn">${_st.hideListSub ? "👁 Hiện sub" : "🙈 Ẩn nội dung sub"}</button>
-    </div>
+ <div class="st-side-head">
+ <h3>Danh sách câu <span class="mut" style="font-weight:600;font-size:13px">${doneCnt}/${sents.length} đã xong</span></h3>
+ <button type="button" class="st-chip-btn ${_st.hideListSub ? "on" : ""}" id="stHideSubBtn">${_st.hideListSub ? "Hiện sub" : "Ẩn nội dung sub"}</button>
+ </div>
 
-    <div class="st-legend">
-      <span><i class="st-dot correct"></i>Đúng</span>
-      <span><i class="st-dot near"></i>Gần đúng</span>
-      <span><i class="st-dot wrong"></i>Sai</span>
-      <span><i class="st-dot skip"></i>Bỏ qua</span>
-    </div>
+ <div class="st-legend">
+ <span><i class="st-dot correct"></i>Đúng</span>
+ <span><i class="st-dot near"></i>Gần đúng</span>
+ <span><i class="st-dot wrong"></i>Sai</span>
+ <span><i class="st-dot skip"></i>Bỏ qua</span>
+ </div>
 
-    <div class="st-flt-tabs">
-      <button type="button" data-st-flt="all" class="${_st.filter === "all" ? "on" : ""}">Tất cả ${sents.length}</button>
-      <button type="button" data-st-flt="wrong" class="${_st.filter === "wrong" ? "on" : ""}">Câu sai ${wrongCnt}</button>
-      <button type="button" data-st-flt="todo" class="${_st.filter === "todo" ? "on" : ""}">Chưa làm ${todoCnt}</button>
-    </div>
+ <div class="st-flt-tabs">
+ <button type="button" data-st-flt="all" class="${_st.filter === "all" ? "on" : ""}">Tất cả ${sents.length}</button>
+ <button type="button" data-st-flt="wrong" class="${_st.filter === "wrong" ? "on" : ""}">Câu sai ${wrongCnt}</button>
+ <button type="button" data-st-flt="todo" class="${_st.filter === "todo" ? "on" : ""}">Chưa làm ${todoCnt}</button>
+ </div>
 
-    <button type="button" class="btn ghost sm" id="stJumpTodoBtn" style="width:100%">↓ Tới câu chưa làm tiếp theo</button>
+ <button type="button" class="btn ghost sm" id="stJumpTodoBtn" style="width:100%">Tới câu chưa làm tiếp theo</button>
 
-    <div class="st-sent-list" id="stSentList">
+ <div class="st-sent-list" id="stSentList">
       ${filtered.map(({ s, i, st }) => `
-        <div class="st-sent-item ${i === _st.idx ? "active" : ""}" data-st-pick="${i}">
-          <div class="st-sent-num">
-            <span>${i + 1}</span>
-            <i class="st-dot ${st}" style="margin:0"></i>
-          </div>
-          <div class="st-sent-body ${_st.hideListSub ? "masked" : ""}">
+ <div class="st-sent-item ${i === _st.idx ? "active" : ""}" data-st-pick="${i}">
+ <div class="st-sent-num">
+ <span>${i + 1}</span>
+ <i class="st-dot ${st}" style="margin:0"></i>
+ </div>
+ <div class="st-sent-body ${_st.hideListSub ? "masked" : ""}">
             ${renderRubyLine(s.hz, s.py)}
             ${s.vi ? `<div class="st-sent-vi">${esc(s.vi)}</div>` : ""}
-            ${s.start !== null && s.start !== undefined ? `<div class="st-sent-ts">⏱ ${fmtTs(s.start)}${s.end !== null && s.end !== undefined ? " – " + fmtTs(s.end) : ""}</div>` : ""}
-          </div>
-          <div class="st-sent-acts">
-            <button type="button" class="st-ico-btn play" data-st-act="play" data-i="${i}" title="Nghe lại câu này">🔊</button>
-            <button type="button" class="st-ico-btn dict" data-st-act="dict" data-i="${i}" title="Tra từ / Tập viết / Flashcard">📖</button>
-            <button type="button" class="st-ico-btn mic" data-st-act="mic" data-i="${i}" title="Ghi âm Shadowing câu này">🎤</button>
-          </div>
-        </div>
-      `).join("") || '<div class="mut" style="text-align:center;padding:18px">Không có câu nào trong bộ lọc này.</div>'}
-    </div>
-  `;
+            ${s.start !== null && s.start !== undefined ? `<div class="st-sent-ts">${fmtTs(s.start)}${s.end !== null && s.end !== undefined ? " – " + fmtTs(s.end) : ""}</div>` : ""}
+ </div>
+ <div class="st-sent-acts">
+ <button type="button" class="st-ico-btn play" data-st-act="play" data-i="${i}" title="Nghe lại câu này">Nghe</button>
+ <button type="button" class="st-ico-btn dict" data-st-act="dict" data-i="${i}" title="Tra từ / Tập viết / Flashcard">Từ</button>
+ <button type="button" class="st-ico-btn mic" data-st-act="mic" data-i="${i}" title="Ghi âm Shadowing câu này">Nói</button>
+ </div>
+ </div>
+ `).join("") || '<div class="mut" style="text-align:center;padding:18px">Không có câu nào trong bộ lọc này.</div>'}
+ </div>
+ `;
 
   $("stHideSubBtn").onclick = () => { _st.hideListSub = !_st.hideListSub; updateStudioSidebar(); };
   $("stJumpTodoBtn").onclick = jumpNextTodoSentence;
@@ -1040,104 +1040,104 @@ function renderStudio(mode, keepVideoIfSame) {
   }
 
   $("main").innerHTML = `
-    <div class="st-top-bar">
-      <h2 style="margin:0">${mode === "shadow" ? "🎙 Shadowing YouTube Studio" : "🎧 Dictation (Nghe chép chính tả) Studio"}</h2>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-        <div style="min-width:155px">${classFilterSel("stClsFlt")}</div>
-        <div style="width:120px">${hskSel("stHskFlt", true)}</div>
-        <button class="btn ghost sm" type="button" id="stToggleQuickBtn">▶️ Dán link YT</button>
-        ${teacher ? `<button class="btn sm" type="button" id="stToggleCreateBtn">${_st.showCreate ? "✕ Đóng form" : "＋ Tạo bài mới"}</button>` : ""}
-      </div>
-    </div>
+ <div class="st-top-bar">
+ <h2 style="margin:0">${mode === "shadow" ? "Shadowing YouTube Studio" : "Dictation (Nghe chép chính tả) Studio"}</h2>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+ <div style="min-width:155px">${classFilterSel("stClsFlt")}</div>
+ <div style="width:120px">${hskSel("stHskFlt", true)}</div>
+ <button class="btn ghost sm" type="button" id="stToggleQuickBtn">Dán link YT</button>
+        ${teacher ? `<button class="btn sm" type="button" id="stToggleCreateBtn">${_st.showCreate ? "Đóng form" : "＋ Tạo bài mới"}</button>` : ""}
+ </div>
+ </div>
 
     ${_st.showQuick ? `
-      <div class="card">
-        <strong style="display:block;margin-bottom:6px">▶️ Tự mở bất kỳ video YouTube tiếng Trung nào vào Studio</strong>
-        <div class="row">
-          <div><label>Link video YouTube *</label><input id="sqYt" placeholder="https://www.youtube.com/watch?v=... hoặc youtu.be/..."></div>
-          <div><label>Tiêu đề tạm</label><input id="sqTitle" placeholder="vd: Luyện nghe YouTube tự chọn"></div>
-        </div>
-        <label>Phụ đề / Danh sách câu tùy chọn (dán file .SRT, hoặc từng dòng <code>00:00 - 00:05 | Chữ Hán | Pinyin | Nghĩa</code>)</label>
-        <textarea id="sqTrans" rows="3" placeholder="Nếu chưa có phụ đề, bạn vẫn mở được video và ghi âm/nhại tự do!"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
-          <label class="btn ghost sm" style="margin:0;cursor:pointer">📂 Chọn file .SRT/.TXT<input type="file" id="sqFile" accept=".srt,.txt" style="display:none"></label>
-          <button class="btn sm" type="button" id="sqGo">▶ Mở trong Studio</button>
-        </div>
-      </div>
-    ` : ""}
+ <div class="card">
+ <strong style="display:block;margin-bottom:6px">Tự mở bất kỳ video YouTube tiếng Trung nào vào Studio</strong>
+ <div class="row">
+ <div><label>Link video YouTube *</label><input id="sqYt" placeholder="https://www.youtube.com/watch?v=... hoặc youtu.be/..."></div>
+ <div><label>Tiêu đề tạm</label><input id="sqTitle" placeholder="vd: Luyện nghe YouTube tự chọn"></div>
+ </div>
+ <label>Phụ đề / Danh sách câu tùy chọn (dán file .SRT, hoặc từng dòng <code>00:00 - 00:05 | Chữ Hán | Pinyin | Nghĩa</code>)</label>
+ <textarea id="sqTrans" rows="3" placeholder="Nếu chưa có phụ đề, bạn vẫn mở được video và ghi âm/nhại tự do!"></textarea>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
+ <label class="btn ghost sm" style="margin:0;cursor:pointer">Chọn file .SRT/.TXT<input type="file" id="sqFile" accept=".srt,.txt" style="display:none"></label>
+ <button class="btn sm" type="button" id="sqGo">Mở trong Studio</button>
+ </div>
+ </div>
+ ` : ""}
 
     ${teacher && _st.showCreate ? `
-      <div class="card">
-        <strong style="display:block;margin-bottom:8px">＋ Giảng viên tạo bài học video nhiều câu (hỗ trợ nhập .SRT & tự tạo Pinyin bằng AI)</strong>
-        <div class="row">
-          <div><label>Tiêu đề bài *</label><input id="scTitle" placeholder="vd: Hội thoại đi công viên HSK 1–2"></div>
-          <div><label>Giao cho lớp</label>${classSel("scCls", true)}</div>
-          <div><label>Cấp HSK</label>${hskSel("scHsk", false)}</div>
-          <div><label>Link video YouTube (tùy chọn)</label><input id="scYt" placeholder="https://www.youtube.com/watch?v=..."></div>
-        </div>
-        <label>Danh sách câu (dán file <b>.SRT</b> hoặc mỗi dòng <code>00:00 - 00:05 | Chữ Hán | Pinyin | Nghĩa</code> — tách khoảng trắng giữa các từ để Pinyin căn đúng trên từng chữ!)</label>
-        <textarea id="scTrans" rows="5" placeholder="00:00 - 00:05 | 今天 天气 很 好！ | jīntiān tiānqì hěn hǎo! | Thời tiết hôm nay thật tuyệt!&#10;00:05 - 00:09 | 是 的 ， 妈妈 ！ | shì de, māma! | Vâng, mẹ ơi!"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
-          <label class="btn ghost sm" style="margin:0;cursor:pointer">📂 Nhập file .SRT/.TXT<input type="file" id="scFile" accept=".srt,.txt" style="display:none"></label>
-          <button class="btn ghost sm" type="button" id="scAiFill">✨ AI tự thêm Pinyin & Nghĩa</button>
-          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:13px;cursor:pointer">
-            <input type="checkbox" id="scBoth" checked style="width:auto"> Đăng đồng thời cả Shadowing & Dictation
-          </label>
-          <button class="btn sm" type="button" id="scSave">＋ Đăng bài học</button>
-        </div>
-      </div>
-    ` : ""}
+ <div class="card">
+ <strong style="display:block;margin-bottom:8px">＋ Giảng viên tạo bài học video nhiều câu (hỗ trợ nhập .SRT & tự tạo Pinyin bằng AI)</strong>
+ <div class="row">
+ <div><label>Tiêu đề bài *</label><input id="scTitle" placeholder="vd: Hội thoại đi công viên HSK 1–2"></div>
+ <div><label>Giao cho lớp</label>${classSel("scCls", true)}</div>
+ <div><label>Cấp HSK</label>${hskSel("scHsk", false)}</div>
+ <div><label>Link video YouTube (tùy chọn)</label><input id="scYt" placeholder="https://www.youtube.com/watch?v=..."></div>
+ </div>
+ <label>Danh sách câu (dán file <b>.SRT</b> hoặc mỗi dòng <code>00:00 - 00:05 | Chữ Hán | Pinyin | Nghĩa</code> — tách khoảng trắng giữa các từ để Pinyin căn đúng trên từng chữ!)</label>
+ <textarea id="scTrans" rows="5" placeholder="00:00 - 00:05 | 今天 天气 很 好！ | jīntiān tiānqì hěn hǎo! | Thời tiết hôm nay thật tuyệt!&#10;00:05 - 00:09 | 是 的 ， 妈妈 ！ | shì de, māma! | Vâng, mẹ ơi!"></textarea>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
+ <label class="btn ghost sm" style="margin:0;cursor:pointer">Nhập file .SRT/.TXT<input type="file" id="scFile" accept=".srt,.txt" style="display:none"></label>
+ <button class="btn ghost sm" type="button" id="scAiFill">AI tự thêm Pinyin & Nghĩa</button>
+ <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:13px;cursor:pointer">
+ <input type="checkbox" id="scBoth" checked style="width:auto"> Đăng đồng thời cả Shadowing & Dictation
+ </label>
+ <button class="btn sm" type="button" id="scSave">＋ Đăng bài học</button>
+ </div>
+ </div>
+ ` : ""}
 
-    <div class="st-lesson-strip" id="stLessonStrip">
+ <div class="st-lesson-strip" id="stLessonStrip">
       ${list.map(it => {
         const cnt = getLessonSentences(it).length;
         return `
-          <button type="button" class="st-lesson-pill ${lesson && lesson.id === it.id ? "on" : ""}" data-st-lesson="${esc(it.id)}">
-            <b>${extractYtId(it.ytUrl) ? "▶ " : "🎧 "}${esc(it.title || it.hz)}</b>
-            <span>HSK ${it.hsk} · ${cnt} câu · ${esc(getClassName(it.classId))}</span>
-          </button>`;
+ <button type="button" class="st-lesson-pill ${lesson && lesson.id === it.id ? "on" : ""}" data-st-lesson="${esc(it.id)}">
+ <b>${extractYtId(it.ytUrl) ? "" : ""}${esc(it.title || it.hz)}</b>
+ <span>HSK ${it.hsk} · ${cnt} câu · ${esc(getClassName(it.classId))}</span>
+ </button>`;
       }).join("") || '<div class="mut">Chưa có bài học nào khớp bộ lọc.</div>'}
-    </div>
+ </div>
 
     ${lesson ? `
-      <div class="card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <div>
-          <b>${esc(lesson.title || lesson.hz)}</b>
-          <span class="tag">HSK ${lesson.hsk}</span> ${classBadge(lesson.classId)}
-          ${isCustomQuick ? '<span class="tag" style="background:#fef3c7;color:#92400e">Video tự chọn</span>' : ""}
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
+ <div class="card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+ <div>
+ <b>${esc(lesson.title || lesson.hz)}</b>
+ <span class="tag">HSK ${lesson.hsk}</span> ${classBadge(lesson.classId)}
+          ${isCustomQuick ? '<span class="tag" style="background:var(--amber-bg);color:var(--amber)">Video tự chọn</span>' : ""}
+ </div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap">
           ${isCustomQuick ? '<button class="btn ghost sm" type="button" id="stExitQuick">Đóng video tự chọn</button>' : ""}
           ${teacher && !isCustomQuick ? `
-            <button class="btn ghost sm" type="button" id="stEditLesson">✏️ Sửa câu / Sub</button>
-            <button class="btn danger sm" type="button" id="stDelLesson">🗑 Xóa bài</button>
-          ` : ""}
-        </div>
-      </div>
+ <button class="btn ghost sm" type="button" id="stEditLesson">Sửa câu / Sub</button>
+ <button class="btn danger sm" type="button" id="stDelLesson">Xóa bài</button>
+ ` : ""}
+ </div>
+ </div>
 
-      <div class="st-grid ${_st.hideList ? "hide-list" : ""}" id="stGrid">
-        <div class="st-left">
-          <div class="card st-player-card">
-            <div class="st-yt-wrap">
-              <div id="stYtHost"></div>
-              <div class="st-sub-mask ${_st.maskSub ? "show" : ""}" id="stSubMask">Đã che phụ đề gốc — nhấn Alt+H hoặc nút Che sub gốc để hiện</div>
-            </div>
-            <div class="st-time-row">
-              <span id="stTimeText">🕒 00:00 / 00:00</span>
-              <span class="st-sent-badge" id="stSentBadge">Câu ${_st.idx + 1}/${getLessonSentences(lesson).length}</span>
-            </div>
-          </div>
+ <div class="st-grid ${_st.hideList ? "hide-list" : ""}" id="stGrid">
+ <div class="st-left">
+ <div class="card st-player-card">
+ <div class="st-yt-wrap">
+ <div id="stYtHost"></div>
+ <div class="st-sub-mask ${_st.maskSub ? "show" : ""}" id="stSubMask">Đã che phụ đề gốc — nhấn Alt+H hoặc nút Che sub gốc để hiện</div>
+ </div>
+ <div class="st-time-row">
+ <span id="stTimeText">00:00 / 00:00</span>
+ <span class="st-sent-badge" id="stSentBadge">Câu ${_st.idx + 1}/${getLessonSentences(lesson).length}</span>
+ </div>
+ </div>
 
-          <div class="card st-ctrl-card" id="stCtrlCard"></div>
-          <div class="card st-practice-card" id="stPracticeCard"></div>
-        </div>
+ <div class="card st-ctrl-card" id="stCtrlCard"></div>
+ <div class="card st-practice-card" id="stPracticeCard"></div>
+ </div>
 
-        <aside class="st-side">
-          <div class="card st-side-card" id="stSideCard"></div>
-        </aside>
-      </div>
-    ` : '<div class="card mut">Hãy bấm <b>＋ Tạo bài mới</b> (Giảng viên) hoặc <b>▶️ Dán link YT</b> để bắt đầu luyện tập!</div>'}
-  `;
+ <aside class="st-side">
+ <div class="card st-side-card" id="stSideCard"></div>
+ </aside>
+ </div>
+ ` : '<div class="card mut">Hãy bấm <b>＋ Tạo bài mới</b> (Giảng viên) hoặc <b>Dán link YT</b> để bắt đầu luyện tập!</div>'}
+ `;
 
   $("stClsFlt").value = _st.clsFilter;
   $("stHskFlt").value = String(_st.hskFilter || 0);
@@ -1186,15 +1186,15 @@ function renderStudio(mode, keepVideoIfSame) {
       const raw = $("scTrans").value.trim();
       if (!raw) { toast("Hãy dán các câu chữ Hán (mỗi dòng 1 câu) trước."); return; }
       $("scAiFill").disabled = true;
-      $("scAiFill").textContent = "⏳ AI đang tạo...";
+      $("scAiFill").textContent = "AI đang tạo...";
       const ans = await callGeminiAI(
-        "Bạn là trợ lý biên tập phụ đề tiếng Trung cho người Việt. Chỉ trả về đúng định dạng dòng được yêu cầu, không giải thích thêm.",
-        `Chuyển danh sách câu sau thành định dạng mỗi dòng: [mốc thời gian nếu có |] [chữ Hán tách theo từng từ cách nhau dấu cách] | [pinyin tách đúng số từ] | [nghĩa tiếng Việt ngắn].\nGiữ nguyên số dòng và mốc thời gian nếu có:\n${raw}`
+ "Bạn là trợ lý biên tập phụ đề tiếng Trung cho người Việt. Chỉ trả về đúng định dạng dòng được yêu cầu, không giải thích thêm.",
+ `Chuyển danh sách câu sau thành định dạng mỗi dòng: [mốc thời gian nếu có |] [chữ Hán tách theo từng từ cách nhau dấu cách] | [pinyin tách đúng số từ] | [nghĩa tiếng Việt ngắn].\nGiữ nguyên số dòng và mốc thời gian nếu có:\n${raw}`
       );
-      if (ans) { $("scTrans").value = ans.trim(); toast("✨ AI đã thêm Pinyin & nghĩa tiếng Việt!"); }
+      if (ans) { $("scTrans").value = ans.trim(); toast("AI đã thêm Pinyin & nghĩa tiếng Việt!"); }
       else toast("Không gọi được AI lúc này — bạn có thể tự nhập theo dấu |.");
       $("scAiFill").disabled = false;
-      $("scAiFill").textContent = "✨ AI tự thêm Pinyin & Nghĩa";
+      $("scAiFill").textContent = "AI tự thêm Pinyin & Nghĩa";
     };
     $("scSave").onclick = () => {
       const title = $("scTitle").value.trim();

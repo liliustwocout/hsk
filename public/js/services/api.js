@@ -31,6 +31,7 @@ const Api = {
   login: (email, password) => Api.request("POST", "/auth/login", { email, password }),
   register: payload => Api.request("POST", "/auth/register", payload),
   logout: () => Api.request("POST", "/auth/logout", {}),
+  changePassword: (currentPassword, newPassword) => Api.request("POST", "/auth/password", { currentPassword, newPassword }),
 
   // dữ liệu
   loadStore: () => Api.request("GET", "/store"),
@@ -39,6 +40,8 @@ const Api = {
   // nghiệp vụ riêng
   createStudent: payload => Api.request("POST", "/students", payload),
   resetPassword: (studentId, password) => Api.request("POST", "/students/password", { studentId, password }),
+  admin: payload => Api.request("POST", "/admin", payload),
+  adminAudit: () => Api.request("GET", "/admin?limit=400"),
   consult: (name, phone) => Api.request("POST", "/consult", { name, phone }),
   ai: (systemPrompt, userPrompt) => Api.request("POST", "/ai", { systemPrompt, userPrompt }),
 };

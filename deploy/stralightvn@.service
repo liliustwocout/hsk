@@ -1,0 +1,22 @@
+# /etc/systemd/system/stralightvn@.service
+# Hai bản chạy riêng: stralightvn@chinhthuc và stralightvn@chaythu.
+[Unit]
+Description=stralightvn (%i)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=stralightvn
+WorkingDirectory=/opt/stralightvn/%i
+EnvironmentFile=/etc/stralightvn/%i.env
+ExecStart=/usr/bin/node scripts/server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

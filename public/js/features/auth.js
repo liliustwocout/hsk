@@ -14,7 +14,9 @@ function setAuthErr(boxId, html) {
 function openAuthModal(mode) {
   setAuthErr("loginErrBox", "");
   setAuthErr("regErrBox", "");
-  $("authView").style.display = "flex";
+  const av = $("authView");
+  if (av.style.display !== "flex") { av.style.display = "flex"; av.classList.remove("show-anim"); void av.offsetWidth; av.classList.add("show-anim"); }
+  $("authTabs").classList.toggle("is-reg", mode === "reg");
   updateCloudPillUI();
   if (mode === "reg") {
     $("tabReg").classList.add("on"); $("tabLogin").classList.remove("on");
@@ -29,111 +31,45 @@ function closeAuthModal() {
   $("authView").style.display = "none";
 }
 
-function renderLanding() {
-  const stuCount = (store.meta && store.meta.studentCount) || 0;
-  const trialLessons = store.lessons.filter(l => getLessonTrialFlag(l));
-  const pubLesLv = Number(window._pubLesLv || 0);
-  const shownLessons = store.lessons
-    .filter(l => {
-      if (!pubLesLv) return true;
-      if (pubLesLv === 3) return Number(l.hsk) >= 3;
-      return Number(l.hsk) === pubLesLv;
-    })
-    .sort((a, b) => Number(a.hsk || 1) - Number(b.hsk || 1) || (getLessonTrialFlag(b) - getLessonTrialFlag(a)));
-
-  $("pubStats").innerHTML = `
-    <div>👥 <b>${stuCount}</b> học viên đang học tại stralightvn</div>
-    <div>🎁 <b>${trialLessons.length}</b> bài học thử (${store.lessons.length} bài trong khóa)</div>
-    <div>📝 <b>${store.exams.length}</b> bộ đề chuẩn HSK 3.0</div>
-    <div>🃏 <b>${(store.meta && store.meta.vocabCount) || store.vocab.length}</b> thẻ từ vựng Flashcard</div>
-  `;
-
-  if ($("pubLesTabs")) {
-    $("pubLesTabs").querySelectorAll("[data-pub-lv]").forEach(b => {
-      const lv = Number(b.dataset.pubLv);
-      b.className = "btn sm" + (lv === pubLesLv ? "" : " ghost");
-      b.onclick = () => { window._pubLesLv = lv; renderLanding(); };
-    });
-  }
-
-  if ($("pubLessonList")) {
-    $("pubLessonList").innerHTML = shownLessons.map(l => {
-      const isTrial = getLessonTrialFlag(l);
-      const isUpload = l.videoType === "upload" && l.idbKey;
-      const isDirect = l.videoType === "direct" || isDirectVideoUrl(l.link);
-      const isYt = Boolean(extractYtId(l.link));
-      const thumbCls = !isTrial ? "locked" : isUpload ? "local" : isDirect ? "mp4" : isYt ? "yt" : "";
-      const thumbIcon = isTrial ? "▶" : "🔒";
-      const thumbLabel = isTrial ? "Học thử miễn phí (1 bài/khóa)" : "Nội dung khóa học · Cần đăng ký";
-      return `
-        <article class="card pub-les-card" ${isTrial ? 'itemscope itemtype="https://schema.org/VideoObject"' : ""}>
-          <div>
-            <div class="pub-les-thumb ${thumbCls}" data-pub-watch="${esc(l.id)}">
-              <div style="font-size:28px;line-height:1">${thumbIcon}</div>
-              <span>${thumbLabel}</span>
-            </div>
-            <div style="margin-top:10px">
-              <span class="tag">HSK ${esc(l.hsk || 1)}</span>
-              ${isTrial ? '<span class="tag pub-on">🎁 Học thử miễn phí</span>' : '<span class="tag lock-tag">🔒 Khóa học</span>'}
-            </div>
-            <h4 style="margin:8px 0 4px" ${isTrial ? 'itemprop="name"' : ""}>${esc(l.title)}</h4>
-            <p class="mut" style="margin:0;font-size:13px" ${isTrial ? 'itemprop="description"' : ""}>${esc(l.desc || "Bài giảng tiếng Trung HSK chuẩn 3.0 tại stralightvn.")}</p>
-          </div>
-          <button class="btn ${isTrial ? "" : "ghost"} sm" type="button" data-pub-watch="${esc(l.id)}">${isTrial ? "▶ Học thử ngay" : "🔒 Mở khóa để xem"}</button>
-        </article>`;
-    }).join("") || '<div class="card mut" style="grid-column:1/-1">Chưa có bài giảng ở cấp độ này.</div>';
-
-    $("pubLessonList").querySelectorAll("[data-pub-watch]").forEach(el => {
-      el.onclick = () => {
-        const les = store.lessons.find(x => x.id === el.dataset.pubWatch);
-        if (les) openPublicLessonModal(les);
-      };
-    });
-  }
-
-  $("pubExamList").innerHTML = store.exams.slice(0, 6).map(e => `
-    <div class="card" style="margin:0;cursor:pointer" data-pub-act="login">
-      <span class="tag">HSK ${e.hsk}</span> <span class="tag" style="background:#ede9fe;color:#5b21b6">Chuẩn 3.0</span>
-      <h4 style="margin:10px 0 6px">${esc(e.title)}</h4>
-      <div class="mut">⏱ ${e.mins} phút · ${e.qCount ?? e.qs.length} câu hỏi</div>
-    </div>`).join("") || '<div class="mut">Đang cập nhật đề thi...</div>';
-
-  $("pubCourseList").innerHTML = COURSES.map(c => `
-    <div class="card" style="margin:0">
-      <span class="tag">HSK ${c.hsk}</span>
-      <h4 style="margin:8px 0 4px">${esc(c.title)}</h4>
-      <div class="mut" style="margin-bottom:8px">${esc(c.desc)}</div>
-      <div style="font-weight:700;color:var(--red)">💳 Học phí trọn khóa: ${esc(c.fee)}</div>
-    </div>`).join("");
-
-  $("pubGrammarList").innerHTML = store.grammar.slice(0, 4).map(g => `
-    <div class="card" style="margin:0;cursor:pointer" data-pub-act="login">
-      <b>${esc(g.title)}</b>
-      <div class="mut" style="margin-top:4px">HSK ${g.hsk} · ${esc(g.formula)}</div>
-    </div>`).join("");
-
-  $("landingView").querySelectorAll("[data-pub-act]").forEach(el => {
-    el.onclick = () => openAuthModal(el.dataset.pubAct === "reg" ? "reg" : "login");
-  });
-}
-
-function toggleTheme() {
+function toggleTheme(ev) {
   const root = document.documentElement;
   const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-  root.setAttribute("data-theme", next);
-  try { localStorage.setItem("stralightvn_theme", next); } catch (_) {}
+  const apply = () => {
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("stralightvn_theme", next); } catch (_) {}
+    if (typeof LandingFx !== "undefined") LandingFx.onThemeChange();
+  };
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!document.startViewTransition || calm) { apply(); return; }
+
+  /* Màu mới lan dần thành hình tròn, bắt đầu từ chỗ vừa bấm. */
+  const r = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget.getBoundingClientRect() : null;
+  const x = r ? r.left + r.width / 2 : innerWidth - 40;
+  const y = r ? r.top + r.height / 2 : 40;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const vt = document.startViewTransition(apply);
+  vt.ready.then(() => {
+    root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" }
+    );
+  }).catch(() => {});
 }
 
 /* ---------- Vào / ra ứng dụng ---------- */
 
 function enterApp(user) {
+  LandingFx.stop();
   currentUser = user;
   $("landingView").style.display = "none";
   $("authView").style.display = "none";
   $("appView").style.display = "block";
   $("hdrName").textContent = user.name;
-  $("hdrRole").textContent = user.role === "teacher" ? "👩‍🏫 Giảng viên" : "🎓 Học sinh";
-  $("hdrRole").className = "role-badge" + (user.role === "teacher" ? "" : " stu");
+  $("hdrRole").textContent = ROLE_LABEL[user.role] || "Học sinh";
+  $("hdrRole").className = "role-badge" + (user.role === "student" ? " stu" : "");
+  $("hdrEmail").textContent = user.email || "";
+  $("hdrInitial").textContent = initialsOf(user.name);
+  renderUserMenu();
   curTab = "home";
   renderNav();
   renderMain();
@@ -151,6 +87,7 @@ async function showLandingAsGuest() {
   await pullStore({ force: true });
   renderLanding();
   $("landingView").style.display = "block";
+  LandingFx.start();
 }
 
 async function logout() {
@@ -185,12 +122,15 @@ function bindAuthUI() {
     setSyncStatus("loading");
     if (await pullStore({ force: true })) refreshVisibleView();
   };
-  $("pubCloudBtn").onclick = refresh;
-  $("appCloudBtn").onclick = refresh;
+  if ($("pubCloudBtn")) $("pubCloudBtn").onclick = refresh;
+  if ($("appCloudBtn")) $("appCloudBtn").onclick = refresh;
   $("pubLoginBtn").onclick = () => openAuthModal("login");
   $("pubRegBtn").onclick = () => openAuthModal("reg");
   $("pubStartRegBtn").onclick = () => openAuthModal("reg");
-  $("pubTryBtn").onclick = () => openAuthModal("login");
+  $("pubTryBtn").onclick = () => {
+    const les = LpTrial.first();
+    if (les) openTrialLesson(les); else $("pubLessons").scrollIntoView({ behavior: "smooth" });
+  };
   $("pubThemeBtn").onclick = toggleTheme;
   $("authCloseBtn").onclick = closeAuthModal;
   $("authView").onclick = e => { if (e.target === $("authView")) closeAuthModal(); };
@@ -225,14 +165,14 @@ function bindAuthUI() {
   $("loginForm").onsubmit = e => {
     e.preventDefault();
     setAuthErr("loginErrBox", "");
-    return withBusy($("loginForm"), "⏳ Đang kiểm tra…", async () => {
+    return withBusy($("loginForm"), "Đang kiểm tra…", async () => {
       try {
         const { user } = await Api.login($("lEmail").value, $("lPass").value);
         await startSessionFor(user);
         toast("Đăng nhập thành công!");
       } catch (err) {
         setAuthErr("loginErrBox", `<b>${esc(err.message)}</b>` + (err.code === "bad_credentials"
-          ? "<br>Bấm biểu tượng <b>👁</b> để kiểm tra lại mật khẩu (phân biệt chữ HOA / thường). Quên mật khẩu? Nhờ giảng viên đặt lại."
+          ? "<br>Bấm <b>Hiện</b> để kiểm tra lại mật khẩu (phân biệt chữ HOA / thường). Quên mật khẩu? Nhờ giảng viên đặt lại."
           : ""));
         toast("Đăng nhập không thành công.");
       }
@@ -242,7 +182,7 @@ function bindAuthUI() {
   $("regForm").onsubmit = e => {
     e.preventDefault();
     setAuthErr("regErrBox", "");
-    return withBusy($("regForm"), "⏳ Đang tạo tài khoản…", async () => {
+    return withBusy($("regForm"), "Đang tạo tài khoản…", async () => {
       try {
         const { user } = await Api.register({
           name: $("rName").value.trim(),
@@ -262,6 +202,7 @@ function bindAuthUI() {
   };
 
   $("logoutBtn").onclick = logout;
+  bindUserMenu();
   $("brandHome").onclick = () => goTab("home");
   $("modalClose").onclick = closeModal;
   $("modalBg").onclick = e => { if (e.target === $("modalBg")) closeModal(); };
