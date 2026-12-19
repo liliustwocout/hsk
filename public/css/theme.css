@@ -37,7 +37,7 @@ html,body{background:var(--ground) fixed;color:var(--ink)}
 .brand-txt{display:grid;line-height:1.2}
 .brand h1{font-size:18px;margin:0;font-weight:800;letter-spacing:-.01em}
 .brand small{display:block!important;font-size:11.5px;color:var(--mut)}
-header{position:static;background:none;backdrop-filter:none;border:0;min-height:0;padding:0 0 14px;justify-content:flex-end}
+
 nav#nav{display:block;position:static;width:auto;max-height:none;overflow:visible;padding:0;border:0;background:none}
 .nav-sec{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6b7b92;padding:16px 14px 4px}
 .nav-sec:first-child{padding-top:2px}
@@ -169,7 +169,15 @@ i.cal-ev--n{background:#dcebfd}i.cal-ev--d{background:#fdf0d5}
 
 /* ---------- Hộp thoại ---------- */
 #authView{background:rgba(15,35,66,.45)}
-.auth-card{border:1px solid var(--line);border-radius:32px;max-width:460px}
+.auth-card{display:flex;flex-wrap:wrap;padding:0;border:1px solid var(--line);border-radius:32px;max-width:940px;overflow:hidden}
+.auth-art{flex:1 1 340px;min-height:520px;padding:44px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;background:#cfe3f8 url(/img/portrait.jpg) center/cover;color:#0f2342}
+.auth-logo{display:flex;align-items:center;gap:10px;font-size:19px}
+.auth-logo span{width:42px;height:42px;border-radius:14px;background:#fff;color:#0b57d0;display:grid;place-items:center;font-size:22px;font-weight:700}
+.auth-welcome h2{margin:0;font-size:34px;font-weight:800;line-height:1.15;letter-spacing:-.02em}
+.auth-welcome p{margin:12px 0 0;font-size:15.5px;line-height:1.55;color:#1d3558}
+.auth-han{font-size:84px;line-height:1;font-weight:700;color:rgba(255,255,255,.75);font-family:"Noto Serif SC","Songti SC",serif}
+.auth-main{flex:1 1 360px;padding:48px 44px 36px;align-self:center;min-width:0}
+@media(max-width:700px){.auth-art{display:none}.auth-main{padding:44px 22px 26px}.auth-card{max-width:440px}}
 .auth-tabs{border:0;background:#eaf2fc;border-radius:999px}
 .auth-tabs::before{background:#fff;border-radius:999px}
 .auth-tabs button.on{color:var(--ink);font-weight:700}
@@ -258,16 +266,8 @@ i.cal-ev--n{background:#dcebfd}i.cal-ev--d{background:#fdf0d5}
 }
 @media(max-width:900px){
   #appView .shell{display:block;padding:0}
-  .side{
-    position:sticky;top:0;z-index:30;height:auto;flex-direction:row;align-items:center;gap:10px;overflow-x:auto;
-    border-radius:0 0 22px 22px;border-top:0;padding:10px 12px;
-  }
-  .brand{padding:0;flex:none}.brand-txt{display:none}
-  nav#nav{display:flex;gap:4px;flex:1}
-  .nav-sec{display:none}
-  nav#nav button{width:auto;white-space:nowrap;padding:9px 14px;border-radius:999px;flex:none}
-  .content{padding:14px 14px 0}
-  header{padding-bottom:10px}
+  .side{display:none}
+  .content{padding:16px 14px calc(96px + env(safe-area-inset-bottom))}
   .cal-cell{min-height:70px;padding:4px}
   .cal-ev{font-size:10px;padding:2px 4px}
   .cal-legend{display:none}
@@ -279,4 +279,49 @@ i.cal-ev--n{background:#dcebfd}i.cal-ev--d{background:#fdf0d5}
   .lp-actions{gap:6px}
   .lp-actions .lp-btn--sm{padding:0 12px;min-height:36px}
   .lp-brand{font-size:16px}
+}
+
+/* ---------- Chân thanh bên: người dùng, giao diện sáng/tối, đăng xuất ---------- */
+.side-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:10px}
+.side-user{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border:0;border-radius:16px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.side-user:hover{background:var(--bg2)}
+.side-user .avatar{flex:none;width:40px;height:40px;border-radius:50%;background:#bcd7f7;color:#0b3a7a;display:grid;place-items:center;font-weight:800}
+.side-who{min-width:0;display:grid;line-height:1.25}
+.side-who b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-who small{font-size:12px;color:var(--mut)}
+.side-tools{display:flex;align-items:center;gap:8px}
+.side-tools .btn{flex:1}
+
+/* ---------- Điện thoại: thanh dưới + bảng "Thêm" ---------- */
+.bottom-nav,.sheet{display:none}
+@media(max-width:900px){
+  .bottom-nav{
+    display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;top:auto;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;
+    padding:6px;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:26px;
+  }
+  .bottom-nav button{
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border:0;border-radius:20px;background:none;
+    color:#34455e;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;min-width:0;
+  }
+  :root[data-theme="dark"] .bottom-nav button{color:var(--ink)}
+  .bottom-nav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .bottom-nav button.on{background:var(--gold2);color:var(--gold-dark);font-weight:700}
+  .sheet{position:fixed;inset:0;z-index:60;align-items:flex-end}
+  .sheet:not([hidden]){display:flex}
+  .sheet-bg{position:absolute;inset:0;background:rgba(15,35,66,.45)}
+  .sheet-box{
+    position:relative;width:100%;max-height:82vh;overflow-y:auto;background:var(--card);border-radius:28px 28px 0 0;
+    padding:10px 16px calc(20px + env(safe-area-inset-bottom));animation:sheetUp .28s var(--ease) both;
+  }
+  @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .sheet-grip{width:44px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 12px}
+  .more-user{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:18px;background:var(--bg2);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .more-user .avatar{width:42px;height:42px;border-radius:50%;background:#bcd7f7;color:#0b3a7a;display:grid;place-items:center;font-weight:800}
+  .more-user b{display:block}.more-user small{color:var(--mut)}
+  .more-sec{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6b7b92;padding:14px 6px 4px}
+  .more-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .more-list button{display:flex;align-items:center;gap:10px;padding:12px;border:0;border-radius:16px;background:var(--bg2);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+  .more-list button.on{background:var(--gold2);color:var(--gold-dark);font-weight:700}
+  .more-foot{display:flex;gap:8px;margin-top:16px}
+  .more-foot .btn{flex:1}
 }

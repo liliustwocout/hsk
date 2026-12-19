@@ -66,10 +66,7 @@ function enterApp(user) {
   $("appView").style.display = "block";
   $("hdrName").textContent = user.name;
   $("hdrRole").textContent = ROLE_LABEL[user.role] || "Học sinh";
-  $("hdrRole").className = "role-badge" + (user.role === "student" ? " stu" : "");
-  $("hdrEmail").textContent = user.email || "";
   $("hdrInitial").textContent = initialsOf(user.name);
-  renderUserMenu();
   curTab = resolveRoute();
   syncUrl(true);
   renderNav();
@@ -204,7 +201,7 @@ function bindAuthUI() {
   };
 
   $("logoutBtn").onclick = logout;
-  bindUserMenu();
+  $("sideUser").onclick = () => { window._acctAnchor = ""; goTab("account"); };
   $("brandHome").onclick = () => goTab("home");
   $("modalClose").onclick = closeModal;
   $("modalBg").onclick = e => { if (e.target === $("modalBg")) closeModal(); };

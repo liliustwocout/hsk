@@ -95,7 +95,52 @@ function renderNav() {
   $("nav").querySelectorAll("button").forEach(b => {
     b.onclick = () => goTab(b.dataset.k);
   });
+  renderBottomNav();
 }
+
+/* ---------- Điện thoại: thanh dưới giữ mục chính, mục phụ nằm trong bảng "Thêm" ---------- */
+const NAV_SHORT = { home: "Trang chủ", classes: "Lớp học", lessons: "Bài giảng", hw: "Bài tập", prog: "Tiến độ" };
+const primaryKeys = () => (isTeacher() ? ["home", "classes", "lessons", "hw"] : ["home", "lessons", "hw", "prog"]);
+
+function renderBottomNav() {
+  const bar = $("bottomNav");
+  if (!bar) return;
+  const items = getMenu().filter(it => !it.sec);
+  const prim = primaryKeys().map(k => items.find(i => i.k === k)).filter(Boolean);
+  const inPrim = prim.some(i => i.k === navTab());
+  bar.innerHTML = prim.map(it =>
+    `<button type="button" data-k="${it.k}" class="${it.k === navTab() ? "on" : ""}"${it.k === navTab() ? ' aria-current="page"' : ""}>${navIcon(it.k)}<span>${esc(NAV_SHORT[it.k] || it.label)}</span></button>`
+  ).join("") +
+    `<button type="button" id="moreBtn" class="${inPrim ? "" : "on"}" aria-haspopup="dialog"><svg class="nav-ic" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>Thêm</span></button>`;
+  bar.querySelectorAll("[data-k]").forEach(b => { b.onclick = () => goTab(b.dataset.k); });
+  $("moreBtn").onclick = openMore;
+}
+
+function closeMore() { $("moreSheet").hidden = true; }
+
+function openMore() {
+  const prim = new Set(primaryKeys());
+  let groups = [], cur = null;
+  for (const it of getMenu()) {
+    if (it.sec) { cur = { title: it.sec, items: [] }; groups.push(cur); }
+    else if (cur && !prim.has(it.k)) cur.items.push(it);
+  }
+  groups = groups.filter(g => g.items.length);
+  const u = currentUser || {};
+  $("moreBox").innerHTML = `
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <button type="button" class="more-user" id="moreUser"><span class="avatar">${esc(initialsOf(u.name))}</span><span><b>${esc(u.name || "")}</b><small>${esc(ROLE_LABEL[u.role] || "Học sinh")} · Thông tin cá nhân</small></span></button>
+    ${groups.map(g => `<div class="more-sec">${esc(g.title)}</div><div class="more-list">${g.items.map(it =>
+      `<button type="button" data-k="${it.k}" class="${it.k === navTab() ? "on" : ""}">${navIcon(it.k)}<span>${it.label}</span></button>`).join("")}</div>`).join("")}
+    <div class="more-foot"><button type="button" class="btn ghost" id="moreTheme">Giao diện sáng / tối</button><button type="button" class="btn danger" id="moreOut">Đăng xuất</button></div>`;
+  $("moreBox").querySelectorAll("[data-k]").forEach(b => { b.onclick = () => { closeMore(); goTab(b.dataset.k); }; });
+  $("moreUser").onclick = () => { closeMore(); window._acctAnchor = ""; goTab("account"); };
+  $("moreTheme").onclick = ev => toggleTheme(ev);
+  $("moreOut").onclick = () => { closeMore(); logout(); };
+  $("moreBg").onclick = closeMore;
+  $("moreSheet").hidden = false;
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("moreSheet") && !$("moreSheet").hidden) closeMore(); });
 
 function goTab(k, opts = {}) {
   stopStudioEngine();
@@ -110,46 +155,9 @@ function goTab(k, opts = {}) {
   window.scrollTo(0, 0);
 }
 
-/* ---------- Menu tài khoản (bấm vào chữ cái đầu ở góc phải) ---------- */
+/* ---------- Tên người dùng ở chân thanh bên ---------- */
 function initialsOf(name) {
   const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
   const last = parts[parts.length - 1] || "?";
   return last.charAt(0).toUpperCase();
-}
-
-function userMenuItems() {
-  const items = isAdmin()
-    ? [["account", "Thông tin cá nhân"], ["admAccounts", "Tài khoản và phân quyền"], ["admCourses", "Khóa học, giá và lộ trình"], ["admLog", "Nhật ký hoạt động"]]
-    : isTeacher()
-      ? [["account", "Thông tin cá nhân"], ["classes", "Lớp học và xếp lớp"], ["fees", "Thu học phí"], ["prog", "Tiến độ học sinh"]]
-      : [["account", "Thông tin cá nhân"], ["classes", "Khóa học của tôi"], ["prog", "Tiến độ học"], ["fees", "Lịch sử học phí"]];
-  return [...items.filter(([k]) => tabOn(k)), ["account#pw", "Đổi mật khẩu"]];
-}
-
-function renderUserMenu() {
-  $("userMenuItems").innerHTML = userMenuItems().map(([k, label]) =>
-    `<button type="button" class="user-menu-item" role="menuitem" data-um="${k}">${esc(label)}</button>`).join("");
-}
-
-function setUserMenu(open) {
-  const m = $("userMenu"), b = $("userMenuBtn");
-  if (!m) return;
-  if (open) { m.hidden = false; void m.offsetWidth; m.classList.add("open"); }
-  else { m.classList.remove("open"); setTimeout(() => { if (!m.classList.contains("open")) m.hidden = true; }, 160); }
-  b.setAttribute("aria-expanded", String(open));
-}
-
-function bindUserMenu() {
-  $("userMenuBtn").onclick = e => { e.stopPropagation(); setUserMenu($("userMenu").hidden || !$("userMenu").classList.contains("open")); };
-  $("userMenu").onclick = e => {
-    const it = e.target.closest("[data-um]");
-    if (it) {
-      setUserMenu(false);
-      const [tab, anchor] = it.dataset.um.split("#");
-      window._acctAnchor = anchor || "";
-      goTab(tab);
-    } else if (e.target.closest("#logoutBtn")) setUserMenu(false);
-  };
-  document.addEventListener("click", e => { if (!e.target.closest(".user-menu-wrap")) setUserMenu(false); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") setUserMenu(false); });
 }
